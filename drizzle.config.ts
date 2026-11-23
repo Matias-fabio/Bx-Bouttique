@@ -1,5 +1,11 @@
 import { defineConfig } from 'drizzle-kit';
 
+if (typeof process.loadEnvFile === 'function') {
+  try {
+    process.loadEnvFile('.env.local');
+  } catch {}
+}
+
 export default defineConfig({
   schema: './src/lib/db/schema.ts',
   out: './drizzle',

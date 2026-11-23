@@ -40,7 +40,7 @@ export const SEED_CATEGORIES: Category[] = [
 
 export const SEED_PRODUCTS: ProductDetail[] = [
   {
-    id: 'p1000000-0000-0000-0000-000000000001',
+    id: 'a1000000-0000-0000-0000-000000000001',
     slug: 'remera-oversize-vintage',
     title: 'Remera Oversize Vintage',
     description:
@@ -49,8 +49,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     category: SEED_CATEGORIES[0],
     variants: [
       {
-        id: 'v1000000-0000-0000-0000-000000000001',
-        productId: 'p1000000-0000-0000-0000-000000000001',
+        id: 'b1000000-0000-0000-0000-000000000001',
+        productId: 'a1000000-0000-0000-0000-000000000001',
         sku: 'REM-VNTG-NEG-S',
         size: 'S',
         color: 'Negro Lavado',
@@ -59,8 +59,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
         isActive: true,
       },
       {
-        id: 'v1000000-0000-0000-0000-000000000002',
-        productId: 'p1000000-0000-0000-0000-000000000001',
+        id: 'b1000000-0000-0000-0000-000000000002',
+        productId: 'a1000000-0000-0000-0000-000000000001',
         sku: 'REM-VNTG-NEG-M',
         size: 'M',
         color: 'Negro Lavado',
@@ -69,8 +69,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
         isActive: true,
       },
       {
-        id: 'v1000000-0000-0000-0000-000000000003',
-        productId: 'p1000000-0000-0000-0000-000000000001',
+        id: 'b1000000-0000-0000-0000-000000000003',
+        productId: 'a1000000-0000-0000-0000-000000000001',
         sku: 'REM-VNTG-NEG-L',
         size: 'L',
         color: 'Negro Lavado',
@@ -79,8 +79,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
         isActive: true,
       },
       {
-        id: 'v1000000-0000-0000-0000-000000000004',
-        productId: 'p1000000-0000-0000-0000-000000000001',
+        id: 'b1000000-0000-0000-0000-000000000004',
+        productId: 'a1000000-0000-0000-0000-000000000001',
         sku: 'REM-VNTG-CRU-S',
         size: 'S',
         color: 'Crudo Natural',
@@ -89,8 +89,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
         isActive: true,
       },
       {
-        id: 'v1000000-0000-0000-0000-000000000005',
-        productId: 'p1000000-0000-0000-0000-000000000001',
+        id: 'b1000000-0000-0000-0000-000000000005',
+        productId: 'a1000000-0000-0000-0000-000000000001',
         sku: 'REM-VNTG-CRU-M',
         size: 'M',
         color: 'Crudo Natural',
@@ -99,8 +99,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
         isActive: true,
       },
       {
-        id: 'v1000000-0000-0000-0000-000000000006',
-        productId: 'p1000000-0000-0000-0000-000000000001',
+        id: 'b1000000-0000-0000-0000-000000000006',
+        productId: 'a1000000-0000-0000-0000-000000000001',
         sku: 'REM-VNTG-TER-M',
         size: 'M',
         color: 'Terracota',
@@ -111,16 +111,16 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     ],
     images: [
       {
-        id: 'i1000000-0000-0000-0000-000000000001',
-        productId: 'p1000000-0000-0000-0000-000000000001',
+        id: 'd1000000-0000-0000-0000-000000000001',
+        productId: 'a1000000-0000-0000-0000-000000000001',
         variantId: null,
         url: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800&auto=format&fit=crop&q=80',
         altText: 'Remera Oversize Vintage - Vista frontal',
         sortOrder: 1,
       },
       {
-        id: 'i1000000-0000-0000-0000-000000000002',
-        productId: 'p1000000-0000-0000-0000-000000000001',
+        id: 'd1000000-0000-0000-0000-000000000002',
+        productId: 'a1000000-0000-0000-0000-000000000001',
         variantId: null,
         url: 'https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=800&auto=format&fit=crop&q=80',
         altText: 'Remera Oversize Vintage - Detalle textura y caída',
@@ -129,7 +129,7 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     ],
   },
   {
-    id: 'p1000000-0000-0000-0000-000000000002',
+    id: 'a1000000-0000-0000-0000-000000000002',
     slug: 'top-deportivo-seamless-rib',
     title: 'Top Deportivo Seamless Rib',
     description:
@@ -138,8 +138,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     category: SEED_CATEGORIES[0],
     variants: [
       {
-        id: 'v1000000-0000-0000-0000-000000000007',
-        productId: 'p1000000-0000-0000-0000-000000000002',
+        id: 'b1000000-0000-0000-0000-000000000007',
+        productId: 'a1000000-0000-0000-0000-000000000002',
         sku: 'TOP-SEAM-NEG-S',
         size: 'S',
         color: 'Negro',
@@ -148,8 +148,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
         isActive: true,
       },
       {
-        id: 'v1000000-0000-0000-0000-000000000008',
-        productId: 'p1000000-0000-0000-0000-000000000002',
+        id: 'b1000000-0000-0000-0000-000000000008',
+        productId: 'a1000000-0000-0000-0000-000000000002',
         sku: 'TOP-SEAM-NEG-M',
         size: 'M',
         color: 'Negro',
@@ -158,8 +158,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
         isActive: true,
       },
       {
-        id: 'v1000000-0000-0000-0000-000000000009',
-        productId: 'p1000000-0000-0000-0000-000000000002',
+        id: 'b1000000-0000-0000-0000-000000000009',
+        productId: 'a1000000-0000-0000-0000-000000000002',
         sku: 'TOP-SEAM-OLI-S',
         size: 'S',
         color: 'Verde Oliva',
@@ -168,8 +168,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
         isActive: true,
       },
       {
-        id: 'v1000000-0000-0000-0000-000000000010',
-        productId: 'p1000000-0000-0000-0000-000000000002',
+        id: 'b1000000-0000-0000-0000-000000000010',
+        productId: 'a1000000-0000-0000-0000-000000000002',
         sku: 'TOP-SEAM-OLI-M',
         size: 'M',
         color: 'Verde Oliva',
@@ -180,8 +180,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     ],
     images: [
       {
-        id: 'i1000000-0000-0000-0000-000000000003',
-        productId: 'p1000000-0000-0000-0000-000000000002',
+        id: 'd1000000-0000-0000-0000-000000000003',
+        productId: 'a1000000-0000-0000-0000-000000000002',
         variantId: null,
         url: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=800&auto=format&fit=crop&q=80',
         altText: 'Top Deportivo Seamless Rib - Vista frontal',
@@ -190,7 +190,7 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     ],
   },
   {
-    id: 'p1000000-0000-0000-0000-000000000003',
+    id: 'a1000000-0000-0000-0000-000000000003',
     slug: 'buzo-hoodie-heavyweight-sand',
     title: 'Buzo Hoodie Heavyweight Sand',
     description:
@@ -199,8 +199,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     category: SEED_CATEGORIES[1],
     variants: [
       {
-        id: 'v1000000-0000-0000-0000-000000000011',
-        productId: 'p1000000-0000-0000-0000-000000000003',
+        id: 'b1000000-0000-0000-0000-000000000011',
+        productId: 'a1000000-0000-0000-0000-000000000003',
         sku: 'BUZ-HOOD-ARE-S',
         size: 'S',
         color: 'Arena',
@@ -209,8 +209,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
         isActive: true,
       },
       {
-        id: 'v1000000-0000-0000-0000-000000000012',
-        productId: 'p1000000-0000-0000-0000-000000000003',
+        id: 'b1000000-0000-0000-0000-000000000012',
+        productId: 'a1000000-0000-0000-0000-000000000003',
         sku: 'BUZ-HOOD-ARE-M',
         size: 'M',
         color: 'Arena',
@@ -219,8 +219,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
         isActive: true,
       },
       {
-        id: 'v1000000-0000-0000-0000-000000000013',
-        productId: 'p1000000-0000-0000-0000-000000000003',
+        id: 'b1000000-0000-0000-0000-000000000013',
+        productId: 'a1000000-0000-0000-0000-000000000003',
         sku: 'BUZ-HOOD-ARE-L',
         size: 'L',
         color: 'Arena',
@@ -229,8 +229,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
         isActive: true,
       },
       {
-        id: 'v1000000-0000-0000-0000-000000000014',
-        productId: 'p1000000-0000-0000-0000-000000000003',
+        id: 'b1000000-0000-0000-0000-000000000014',
+        productId: 'a1000000-0000-0000-0000-000000000003',
         sku: 'BUZ-HOOD-CHO-M',
         size: 'M',
         color: 'Chocolate',
@@ -241,8 +241,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     ],
     images: [
       {
-        id: 'i1000000-0000-0000-0000-000000000004',
-        productId: 'p1000000-0000-0000-0000-000000000003',
+        id: 'd1000000-0000-0000-0000-000000000004',
+        productId: 'a1000000-0000-0000-0000-000000000003',
         variantId: null,
         url: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=800&auto=format&fit=crop&q=80',
         altText: 'Buzo Hoodie Heavyweight Sand - Look urbano',
@@ -251,7 +251,7 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     ],
   },
   {
-    id: 'p1000000-0000-0000-0000-000000000004',
+    id: 'a1000000-0000-0000-0000-000000000004',
     slug: 'buzo-crewneck-minimal-terracota',
     title: 'Buzo Crewneck Minimal',
     description:
@@ -260,8 +260,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     category: SEED_CATEGORIES[1],
     variants: [
       {
-        id: 'v1000000-0000-0000-0000-000000000015',
-        productId: 'p1000000-0000-0000-0000-000000000004',
+        id: 'b1000000-0000-0000-0000-000000000015',
+        productId: 'a1000000-0000-0000-0000-000000000004',
         sku: 'BUZ-CREW-TER-S',
         size: 'S',
         color: 'Terracota',
@@ -270,8 +270,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
         isActive: true,
       },
       {
-        id: 'v1000000-0000-0000-0000-000000000016',
-        productId: 'p1000000-0000-0000-0000-000000000004',
+        id: 'b1000000-0000-0000-0000-000000000016',
+        productId: 'a1000000-0000-0000-0000-000000000004',
         sku: 'BUZ-CREW-TER-M',
         size: 'M',
         color: 'Terracota',
@@ -280,8 +280,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
         isActive: true,
       },
       {
-        id: 'v1000000-0000-0000-0000-000000000017',
-        productId: 'p1000000-0000-0000-0000-000000000004',
+        id: 'b1000000-0000-0000-0000-000000000017',
+        productId: 'a1000000-0000-0000-0000-000000000004',
         sku: 'BUZ-CREW-GRI-M',
         size: 'M',
         color: 'Gris Melange',
@@ -292,8 +292,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     ],
     images: [
       {
-        id: 'i1000000-0000-0000-0000-000000000005',
-        productId: 'p1000000-0000-0000-0000-000000000004',
+        id: 'd1000000-0000-0000-0000-000000000005',
+        productId: 'a1000000-0000-0000-0000-000000000004',
         variantId: null,
         url: 'https://images.unsplash.com/photo-1509967419530-da38b4704bc6?w=800&auto=format&fit=crop&q=80',
         altText: 'Buzo Crewneck Minimal Terracota',
@@ -302,7 +302,7 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     ],
   },
   {
-    id: 'p1000000-0000-0000-0000-000000000005',
+    id: 'a1000000-0000-0000-0000-000000000005',
     slug: 'calza-biker-high-rise-pro',
     title: 'Calza Biker High Rise Pro',
     description:
@@ -311,8 +311,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     category: SEED_CATEGORIES[2],
     variants: [
       {
-        id: 'v1000000-0000-0000-0000-000000000018',
-        productId: 'p1000000-0000-0000-0000-000000000005',
+        id: 'b1000000-0000-0000-0000-000000000018',
+        productId: 'a1000000-0000-0000-0000-000000000005',
         sku: 'CALZ-BIKE-NEG-XS',
         size: 'XS',
         color: 'Negro Azabache',
@@ -321,8 +321,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
         isActive: true,
       },
       {
-        id: 'v1000000-0000-0000-0000-000000000019',
-        productId: 'p1000000-0000-0000-0000-000000000005',
+        id: 'b1000000-0000-0000-0000-000000000019',
+        productId: 'a1000000-0000-0000-0000-000000000005',
         sku: 'CALZ-BIKE-NEG-S',
         size: 'S',
         color: 'Negro Azabache',
@@ -331,8 +331,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
         isActive: true,
       },
       {
-        id: 'v1000000-0000-0000-0000-000000000020',
-        productId: 'p1000000-0000-0000-0000-000000000005',
+        id: 'b1000000-0000-0000-0000-000000000020',
+        productId: 'a1000000-0000-0000-0000-000000000005',
         sku: 'CALZ-BIKE-NEG-M',
         size: 'M',
         color: 'Negro Azabache',
@@ -341,8 +341,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
         isActive: true,
       },
       {
-        id: 'v1000000-0000-0000-0000-000000000021',
-        productId: 'p1000000-0000-0000-0000-000000000005',
+        id: 'b1000000-0000-0000-0000-000000000021',
+        productId: 'a1000000-0000-0000-0000-000000000005',
         sku: 'CALZ-BIKE-OLI-S',
         size: 'S',
         color: 'Verde Oliva',
@@ -353,8 +353,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     ],
     images: [
       {
-        id: 'i1000000-0000-0000-0000-000000000006',
-        productId: 'p1000000-0000-0000-0000-000000000005',
+        id: 'd1000000-0000-0000-0000-000000000006',
+        productId: 'a1000000-0000-0000-0000-000000000005',
         variantId: null,
         url: 'https://images.unsplash.com/photo-1506629082955-511b1aa562c8?w=800&auto=format&fit=crop&q=80',
         altText: 'Calza Biker High Rise Pro',
@@ -363,7 +363,7 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     ],
   },
   {
-    id: 'p1000000-0000-0000-0000-000000000006',
+    id: 'a1000000-0000-0000-0000-000000000006',
     slug: 'legging-seamless-sculpt-black',
     title: 'Legging Seamless Sculpt',
     description:
@@ -372,8 +372,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     category: SEED_CATEGORIES[2],
     variants: [
       {
-        id: 'v1000000-0000-0000-0000-000000000022',
-        productId: 'p1000000-0000-0000-0000-000000000006',
+        id: 'b1000000-0000-0000-0000-000000000022',
+        productId: 'a1000000-0000-0000-0000-000000000006',
         sku: 'LEG-SCULP-NEG-S',
         size: 'S',
         color: 'Negro',
@@ -382,8 +382,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
         isActive: true,
       },
       {
-        id: 'v1000000-0000-0000-0000-000000000023',
-        productId: 'p1000000-0000-0000-0000-000000000006',
+        id: 'b1000000-0000-0000-0000-000000000023',
+        productId: 'a1000000-0000-0000-0000-000000000006',
         sku: 'LEG-SCULP-NEG-M',
         size: 'M',
         color: 'Negro',
@@ -392,8 +392,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
         isActive: true,
       },
       {
-        id: 'v1000000-0000-0000-0000-000000000024',
-        productId: 'p1000000-0000-0000-0000-000000000006',
+        id: 'b1000000-0000-0000-0000-000000000024',
+        productId: 'a1000000-0000-0000-0000-000000000006',
         sku: 'LEG-SCULP-NEG-L',
         size: 'L',
         color: 'Negro',
@@ -404,8 +404,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     ],
     images: [
       {
-        id: 'i1000000-0000-0000-0000-000000000007',
-        productId: 'p1000000-0000-0000-0000-000000000006',
+        id: 'd1000000-0000-0000-0000-000000000007',
+        productId: 'a1000000-0000-0000-0000-000000000006',
         variantId: null,
         url: 'https://images.unsplash.com/photo-1541533848490-bc8115cd6522?w=800&auto=format&fit=crop&q=80',
         altText: 'Legging Seamless Sculpt Negro',
@@ -414,7 +414,7 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     ],
   },
   {
-    id: 'p1000000-0000-0000-0000-000000000007',
+    id: 'a1000000-0000-0000-0000-000000000007',
     slug: 'jogger-pant-relaxed-fit',
     title: 'Jogger Pant Relaxed Fit',
     description:
@@ -423,8 +423,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     category: SEED_CATEGORIES[2],
     variants: [
       {
-        id: 'v1000000-0000-0000-0000-000000000025',
-        productId: 'p1000000-0000-0000-0000-000000000007',
+        id: 'b1000000-0000-0000-0000-000000000025',
+        productId: 'a1000000-0000-0000-0000-000000000007',
         sku: 'JOG-RELAX-GRI-S',
         size: 'S',
         color: 'Gris Claro',
@@ -433,8 +433,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
         isActive: true,
       },
       {
-        id: 'v1000000-0000-0000-0000-000000000026',
-        productId: 'p1000000-0000-0000-0000-000000000007',
+        id: 'b1000000-0000-0000-0000-000000000026',
+        productId: 'a1000000-0000-0000-0000-000000000007',
         sku: 'JOG-RELAX-GRI-M',
         size: 'M',
         color: 'Gris Claro',
@@ -443,8 +443,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
         isActive: true,
       },
       {
-        id: 'v1000000-0000-0000-0000-000000000027',
-        productId: 'p1000000-0000-0000-0000-000000000007',
+        id: 'b1000000-0000-0000-0000-000000000027',
+        productId: 'a1000000-0000-0000-0000-000000000007',
         sku: 'JOG-RELAX-NEG-M',
         size: 'M',
         color: 'Negro',
@@ -455,8 +455,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     ],
     images: [
       {
-        id: 'i1000000-0000-0000-0000-000000000008',
-        productId: 'p1000000-0000-0000-0000-000000000007',
+        id: 'd1000000-0000-0000-0000-000000000008',
+        productId: 'a1000000-0000-0000-0000-000000000007',
         variantId: null,
         url: 'https://images.unsplash.com/photo-1552902865-b72c031ac5ea?w=800&auto=format&fit=crop&q=80',
         altText: 'Jogger Pant Relaxed Fit',
@@ -465,7 +465,7 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     ],
   },
   {
-    id: 'p1000000-0000-0000-0000-000000000008',
+    id: 'a1000000-0000-0000-0000-000000000008',
     slug: 'campera-puffer-cropped-matte',
     title: 'Campera Puffer Cropped Matte',
     description:
@@ -474,8 +474,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     category: SEED_CATEGORIES[3],
     variants: [
       {
-        id: 'v1000000-0000-0000-0000-000000000028',
-        productId: 'p1000000-0000-0000-0000-000000000008',
+        id: 'b1000000-0000-0000-0000-000000000028',
+        productId: 'a1000000-0000-0000-0000-000000000008',
         sku: 'PUF-CROP-NEG-S',
         size: 'S',
         color: 'Negro Matte',
@@ -484,8 +484,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
         isActive: true,
       },
       {
-        id: 'v1000000-0000-0000-0000-000000000029',
-        productId: 'p1000000-0000-0000-0000-000000000008',
+        id: 'b1000000-0000-0000-0000-000000000029',
+        productId: 'a1000000-0000-0000-0000-000000000008',
         sku: 'PUF-CROP-NEG-M',
         size: 'M',
         color: 'Negro Matte',
@@ -494,8 +494,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
         isActive: true,
       },
       {
-        id: 'v1000000-0000-0000-0000-000000000030',
-        productId: 'p1000000-0000-0000-0000-000000000008',
+        id: 'b1000000-0000-0000-0000-000000000030',
+        productId: 'a1000000-0000-0000-0000-000000000008',
         sku: 'PUF-CROP-ARE-M',
         size: 'M',
         color: 'Arena Matte',
@@ -506,8 +506,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     ],
     images: [
       {
-        id: 'i1000000-0000-0000-0000-000000000009',
-        productId: 'p1000000-0000-0000-0000-000000000008',
+        id: 'd1000000-0000-0000-0000-000000000009',
+        productId: 'a1000000-0000-0000-0000-000000000008',
         variantId: null,
         url: 'https://images.unsplash.com/photo-1544441893-675973e31985?w=800&auto=format&fit=crop&q=80',
         altText: 'Campera Puffer Cropped Matte',
@@ -516,7 +516,7 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     ],
   },
   {
-    id: 'p1000000-0000-0000-0000-000000000009',
+    id: 'a1000000-0000-0000-0000-000000000009',
     slug: 'remera-box-tee-organic-cotton',
     title: 'Remera Box Tee Algodón Orgánico',
     description:
@@ -525,8 +525,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     category: SEED_CATEGORIES[0],
     variants: [
       {
-        id: 'v1000000-0000-0000-0000-000000000031',
-        productId: 'p1000000-0000-0000-0000-000000000009',
+        id: 'b1000000-0000-0000-0000-000000000031',
+        productId: 'a1000000-0000-0000-0000-000000000009',
         sku: 'BOX-TEE-BLA-S',
         size: 'S',
         color: 'Blanco Óptico',
@@ -535,8 +535,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
         isActive: true,
       },
       {
-        id: 'v1000000-0000-0000-0000-000000000032',
-        productId: 'p1000000-0000-0000-0000-000000000009',
+        id: 'b1000000-0000-0000-0000-000000000032',
+        productId: 'a1000000-0000-0000-0000-000000000009',
         sku: 'BOX-TEE-BLA-M',
         size: 'M',
         color: 'Blanco Óptico',
@@ -545,8 +545,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
         isActive: true,
       },
       {
-        id: 'v1000000-0000-0000-0000-000000000033',
-        productId: 'p1000000-0000-0000-0000-000000000009',
+        id: 'b1000000-0000-0000-0000-000000000033',
+        productId: 'a1000000-0000-0000-0000-000000000009',
         sku: 'BOX-TEE-TER-M',
         size: 'M',
         color: 'Terracota',
@@ -557,8 +557,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     ],
     images: [
       {
-        id: 'i1000000-0000-0000-0000-000000000010',
-        productId: 'p1000000-0000-0000-0000-000000000009',
+        id: 'd1000000-0000-0000-0000-000000000010',
+        productId: 'a1000000-0000-0000-0000-000000000009',
         variantId: null,
         url: 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=800&auto=format&fit=crop&q=80',
         altText: 'Remera Box Tee Algodón Orgánico',
@@ -567,7 +567,7 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     ],
   },
   {
-    id: 'p1000000-0000-0000-0000-000000000010',
+    id: 'a1000000-0000-0000-0000-000000000010',
     slug: 'gorra-dad-cap-bx-heritage',
     title: 'Gorra Dad Cap BX Heritage',
     description:
@@ -576,8 +576,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     category: SEED_CATEGORIES[4],
     variants: [
       {
-        id: 'v1000000-0000-0000-0000-000000000034',
-        productId: 'p1000000-0000-0000-0000-000000000010',
+        id: 'b1000000-0000-0000-0000-000000000034',
+        productId: 'a1000000-0000-0000-0000-000000000010',
         sku: 'CAP-HERIT-NEG-U',
         size: 'Único',
         color: 'Negro Lavado',
@@ -586,8 +586,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
         isActive: true,
       },
       {
-        id: 'v1000000-0000-0000-0000-000000000035',
-        productId: 'p1000000-0000-0000-0000-000000000010',
+        id: 'b1000000-0000-0000-0000-000000000035',
+        productId: 'a1000000-0000-0000-0000-000000000010',
         sku: 'CAP-HERIT-CRU-U',
         size: 'Único',
         color: 'Crudo Natural',
@@ -598,8 +598,8 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     ],
     images: [
       {
-        id: 'i1000000-0000-0000-0000-000000000011',
-        productId: 'p1000000-0000-0000-0000-000000000010',
+        id: 'd1000000-0000-0000-0000-000000000011',
+        productId: 'a1000000-0000-0000-0000-000000000010',
         variantId: null,
         url: 'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=800&auto=format&fit=crop&q=80',
         altText: 'Gorra Dad Cap BX Heritage',
