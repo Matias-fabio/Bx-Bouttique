@@ -1,69 +1,87 @@
-import postgres from 'postgres';
-import { createClient } from '@supabase/supabase-js';
+/**
+ * Crea un administrador o le otorga el rol a un usuario existente.
+ *
+ * Uso (PowerShell):
+ *   $env:ADMIN_PASSWORD = '...'   # solo si el usuario todavía no existe
+ *   pnpm admin:create correo@ejemplo.com
+ *
+ * Requiere SUPABASE_SERVICE_ROLE_KEY en .env.local. El rol se guarda en app_metadata, que
+ * solo puede modificarse con esa clave. Funciona con el registro público deshabilitado.
+ */
+import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
 
-// Cargar variables de entorno locales si no están en process.env
-if (typeof process.loadEnvFile === 'function') {
-  try {
-    process.loadEnvFile('.env.local');
-  } catch {}
+const MIN_PASSWORD_LENGTH = 12;
+const USERS_PER_PAGE = 200;
+
+try {
+  process.loadEnvFile('.env.local');
+} catch {
+  // Sin .env.local: se usan las variables ya definidas en el proceso
+}
+
+async function findUserByEmail(
+  supabase: SupabaseClient,
+  email: string
+): Promise<User | null> {
+  for (let page = 1; ; page++) {
+    const { data, error } = await supabase.auth.admin.listUsers({
+      page,
+      perPage: USERS_PER_PAGE,
+    });
+    if (error) throw error;
+
+    const user = data.users.find((u) => u.email?.toLowerCase() === email);
+    if (user) return user;
+    if (data.users.length < USERS_PER_PAGE) return null;
+  }
 }
 
 async function createAdmin() {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  const databaseUrl = process.env.DATABASE_URL;
-
-  if (!supabaseUrl || !supabaseAnonKey || !databaseUrl) {
-    throw new Error('Faltan variables de entorno NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY o DATABASE_URL en .env.local');
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !serviceRoleKey) {
+    throw new Error(
+      'Faltan NEXT_PUBLIC_SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY en .env.local'
+    );
   }
 
-  const email = process.argv[2] || 'admin@bxboutique.com';
-  const password = process.argv[3] || 'Admin1234!';
+  const email = process.argv[2]?.trim().toLowerCase();
+  if (!email) throw new Error('Indicá el correo: pnpm admin:create correo@ejemplo.com');
 
-  console.log(`🚀 Creando/verificando usuario admin: ${email}...`);
-
-  const supabase = createClient(supabaseUrl, supabaseAnonKey);
-
-  // 1. Intentar registrar el usuario en Supabase Auth
-  const { error: signUpError } = await supabase.auth.signUp({
-    email,
-    password,
+  const supabase = createClient(url, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  if (signUpError && !signUpError.message.includes('already registered')) {
-    console.warn('Aviso en signUp:', signUpError.message);
+  const existing = await findUserByEmail(supabase, email);
+  if (existing) {
+    const { error } = await supabase.auth.admin.updateUserById(existing.id, {
+      app_metadata: { ...existing.app_metadata, role: 'admin' },
+    });
+    if (error) throw error;
+    console.log(`✓ Rol admin otorgado a ${email}. Su contraseña no cambió.`);
+    return;
   }
 
-  // 2. Conectar a PostgreSQL para confirmar el email inmediatamente
-  const sql = postgres(databaseUrl, { max: 1 });
-
-  try {
-    const updated = await sql`
-      UPDATE auth.users 
-      SET email_confirmed_at = COALESCE(email_confirmed_at, now()),
-          confirmed_at = COALESCE(confirmed_at, now())
-      WHERE email = ${email}
-      RETURNING id, email, email_confirmed_at;
-    `;
-
-    if (updated.length === 0) {
-      console.log('⚠️ No se encontró el usuario en auth.users todavía. Si ya existe, podés crearlo desde el Dashboard.');
-    } else {
-      console.log('✓ Usuario confirmado en base de datos auth.users:', updated[0].email);
-    }
-
-    console.log('\n==========================================');
-    console.log('🎉 ¡USUARIO ADMINISTRADOR LISTO!');
-    console.log(`📧 Email:    ${email}`);
-    console.log(`🔑 Password: ${password}`);
-    console.log('==========================================');
-    console.log('\nYa podés ingresar en http://localhost:3000/admin/login');
-    console.log('En el primer ingreso verás el código QR para vincular tu app de autenticación (Google Authenticator / Authy).\n');
-  } catch (err: unknown) {
-    console.error('Error al confirmar en base de datos:', err);
-  } finally {
-    await sql.end();
+  const password = process.env.ADMIN_PASSWORD ?? '';
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    throw new Error(
+      `Definí ADMIN_PASSWORD con al menos ${MIN_PASSWORD_LENGTH} caracteres para crear el usuario`
+    );
   }
+
+  const { error } = await supabase.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+    app_metadata: { role: 'admin' },
+  });
+  if (error) throw error;
+  console.log(
+    `✓ Administrador ${email} creado. En el primer ingreso se vincula el TOTP.`
+  );
 }
 
-createAdmin();
+createAdmin().catch((error: unknown) => {
+  console.error('❌', error instanceof Error ? error.message : error);
+  process.exitCode = 1;
+});

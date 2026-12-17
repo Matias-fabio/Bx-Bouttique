@@ -15,6 +15,13 @@
       "when": 1795403793832,
       "tag": "0001_heavy_blur",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797466429906,
+      "tag": "0002_rls_y_checks",
+      "breakpoints": true
     }
   ]
 }

@@ -5,8 +5,11 @@ import {
   productVariants,
   productImages,
   inventory,
+  stockMovements,
 } from './schema';
 import { SEED_CATEGORIES, SEED_PRODUCTS } from './seed-data';
+
+const INITIAL_STOCK = 12;
 
 async function seed() {
   console.log('🌱 Iniciando siembra de datos de prueba en la base de datos...');
@@ -81,15 +84,23 @@ async function seed() {
             },
           });
 
-        // Inicializar stock inicial en inventario si no existe
-        await db
-          .insert(inventory)
-          .values({
+        // Stock inicial solo si la variante no tenía inventario, siempre con su asiento en
+        // el ledger: ningún stock puede aparecer sin explicación.
+        await db.transaction(async (tx) => {
+          const created = await tx
+            .insert(inventory)
+            .values({ variantId: variant.id, quantity: INITIAL_STOCK })
+            .onConflictDoNothing()
+            .returning();
+          if (created.length === 0) return;
+
+          await tx.insert(stockMovements).values({
             variantId: variant.id,
-            quantity: 12,
-            reservedQuantity: 0,
-          })
-          .onConflictDoNothing();
+            delta: INITIAL_STOCK,
+            reason: 'restock',
+            referenceId: 'Stock inicial de datos de prueba',
+          });
+        });
       }
 
       // Imágenes

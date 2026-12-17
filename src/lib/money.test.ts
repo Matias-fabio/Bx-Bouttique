@@ -41,3 +41,21 @@ describe('Value Object: Money', () => {
     expect(formatted).toContain('1.250,50');
   });
 });
+
+describe('Money.parsePesos', () => {
+  it.each([
+    ['28000', 2800000],
+    ['28.000', 2800000],
+    ['28.000,50', 2800050],
+    ['1.250,5', 125050],
+    ['19,99', 1999],
+    [' 1.234.567,89 ', 123456789],
+  ])('interpreta "%s"', (input, cents) => {
+    expect(Money.parsePesos(input)?.cents).toBe(cents);
+  });
+
+  it.each(['', 'abc', '-100', '28,000', '28000.50', '1.23', '10,999', '1e5'])(
+    'rechaza "%s"',
+    (input) => expect(Money.parsePesos(input)).toBeNull()
+  );
+});

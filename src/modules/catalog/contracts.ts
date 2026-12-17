@@ -1,6 +1,13 @@
-import { catalogRepository } from './infrastructure/catalog.repository';
-import { GetCatalogUseCase, type CatalogResult } from './application/get-catalog.use-case';
+import 'server-only';
+import type { DbTransaction } from '@/lib/db/transaction';
+import { AdminProductsService } from './application/admin-products.service';
+import {
+  GetCatalogUseCase,
+  type CatalogResult,
+} from './application/get-catalog.use-case';
 import { GetProductBySlugUseCase } from './application/get-product-by-slug.use-case';
+import { catalogRepository } from './infrastructure/catalog.repository';
+import type { AdminProductFilters, CreateProductInput } from './domain/types';
 
 // Exportación de tipos y contratos públicos hacia otros módulos y capa web
 export type {
@@ -9,9 +16,9 @@ export type {
   ProductDetail,
   ProductVariant,
   ProductImage,
-  AdminProductListItem,
-  AdminProductDetail,
-  AdminProductDetailVariant,
+  CatalogAdminProduct,
+  AdminProductFilters,
+  CatalogError,
   CreateProductInput,
 } from './domain/types';
 
@@ -21,7 +28,7 @@ export {
   getAvailableColorsForSize,
   isCombinationAvailable,
   createProductSchema,
-  createProductVariantSchema,
+  setProductStatusSchema,
 } from './domain/types';
 
 export type { CatalogResult };
@@ -29,6 +36,7 @@ export type { CatalogResult };
 // Casos de uso instanciados para consumo directo
 const getCatalogUseCase = new GetCatalogUseCase(catalogRepository);
 const getProductBySlugUseCase = new GetProductBySlugUseCase(catalogRepository);
+const adminProductsService = new AdminProductsService();
 
 export async function getCatalog(categorySlug?: string): Promise<CatalogResult> {
   return getCatalogUseCase.execute(categorySlug);
@@ -43,30 +51,19 @@ export async function getCategories() {
 }
 
 // ---------------------------------------------------------------------------
-// Operaciones de Administración
+// Operaciones de Administración (las orquesta el módulo admin)
 // ---------------------------------------------------------------------------
-import { AdminProductsService } from './application/admin-products.service';
-import type { CreateProductInput } from './domain/types';
-
-const adminProductsService = new AdminProductsService();
-
-export async function getAdminProductsList(filters?: {
-  search?: string;
-  categoryId?: string;
-  status?: 'all' | 'active' | 'inactive';
-}) {
+export async function getAdminCatalogProducts(filters?: AdminProductFilters) {
   return adminProductsService.getProductsList(filters);
 }
 
-export async function getAdminProductById(id: string) {
-  return adminProductsService.getProductById(id);
+/** Participa de la transacción de quien llama. Los errores se traducen con toCreateProductError. */
+export async function insertProduct(tx: DbTransaction, input: CreateProductInput) {
+  return adminProductsService.createProduct(tx, input);
 }
 
-export async function createAdminProduct(input: CreateProductInput) {
-  return adminProductsService.createProduct(input);
-}
+export { toCreateProductError } from './application/admin-products.service';
 
-export async function toggleAdminProductStatus(productId: string) {
-  return adminProductsService.toggleProductStatus(productId);
+export async function setAdminProductStatus(productId: string, isActive: boolean) {
+  return adminProductsService.setProductStatus(productId, isActive);
 }
-

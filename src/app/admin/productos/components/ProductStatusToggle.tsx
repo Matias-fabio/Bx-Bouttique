@@ -1,43 +1,50 @@
 'use client';
 
-import React, { useTransition } from 'react';
-import { toggleProductStatusAction } from '../actions';
+import React, { useState, useTransition } from 'react';
+import { cn } from '@/lib/utils';
+import { setProductStatusAction } from '../actions';
 
 interface ProductStatusToggleProps {
   productId: string;
-  initialStatus: boolean;
+  isActive: boolean;
 }
 
-export function ProductStatusToggle({
-  productId,
-  initialStatus,
-}: ProductStatusToggleProps) {
+export function ProductStatusToggle({ productId, isActive }: ProductStatusToggleProps) {
   const [isPending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
 
   const handleToggle = () => {
     startTransition(async () => {
-      await toggleProductStatusAction(productId);
+      const result = await setProductStatusAction(productId, !isActive);
+      setError(result && !result.success ? result.error : null);
     });
   };
 
   return (
-    <button
-      type="button"
-      onClick={handleToggle}
-      disabled={isPending}
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-pill text-xs font-semibold transition-all select-none ${
-        initialStatus
-          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
-          : 'bg-zinc-100 text-zinc-600 border border-zinc-200 hover:bg-zinc-200'
-      } ${isPending ? 'opacity-50 cursor-wait' : 'cursor-pointer'}`}
-      title={initialStatus ? 'Pausar visibilidad' : 'Publicar producto'}
-    >
-      <span
-        className={`w-2 h-2 rounded-full ${
-          initialStatus ? 'bg-emerald-600' : 'bg-zinc-400'
-        }`}
-      />
-      <span>{isPending ? 'Actualizando...' : initialStatus ? 'Activo' : 'Pausado'}</span>
-    </button>
+    <div>
+      <button
+        type="button"
+        onClick={handleToggle}
+        disabled={isPending}
+        className={cn(
+          'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-pill text-xs font-semibold border transition-all select-none',
+          isActive
+            ? 'bg-success-soft text-success border-success'
+            : 'bg-cream text-ink border-sand',
+          isPending ? 'opacity-50 cursor-wait' : 'cursor-pointer'
+        )}
+        title={isActive ? 'Pausar visibilidad' : 'Publicar producto'}
+      >
+        <span
+          className={cn('w-2 h-2 rounded-full', isActive ? 'bg-success' : 'bg-sand')}
+        />
+        <span>{isPending ? 'Actualizando...' : isActive ? 'Activo' : 'Pausado'}</span>
+      </button>
+      {error && (
+        <p role="alert" className="mt-1 text-2xs text-error">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }

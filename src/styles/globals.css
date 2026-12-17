@@ -14,6 +14,13 @@
   --color-olive: #6f7d52;
   --color-error: #b3261e;
 
+  /* Estados del backoffice */
+  --color-error-soft: #fbeae9;
+  --color-success: #4b5a33;
+  --color-success-soft: #eef1e6;
+  --color-warning: #855312;
+  --color-warning-soft: #fbf0dc;
+
   /* Radios de curvatura */
   --radius-img: 18px;
   --radius-card: 28px;

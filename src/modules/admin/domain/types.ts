@@ -46,5 +46,25 @@ export type AuthState =
 export interface AdminUser {
     id: string;
     email: string;
-    aal: 'aal1' | 'aal2';
+}
+
+/** Fila del listado de productos: datos de catálogo combinados con el stock físico. */
+export interface AdminProductListItem {
+    id: string;
+    slug: string;
+    title: string;
+    categoryName: string;
+    isActive: boolean;
+    variantCount: number;
+    totalStock: number;
+    minPriceInCents: number;
+    maxPriceInCents: number;
+    primaryImageUrl: string | null;
+    variants: {
+        id: string;
+        sku: string;
+        size: string;
+        color: string;
+        stock: number;
+    }[];
 }

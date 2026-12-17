@@ -411,6 +411,11 @@ export const webhookEvents = pgTable('webhook_events', {
 - **Decisión:** Los pedidos tienen un identificador primario `UUID` interno para consistencia técnica, pero exponen un `order_number` alfabético-secuencial (`BX-1001`, `BX-1002`) generado mediante una secuencia nativa de PostgreSQL (`CREATE SEQUENCE order_number_seq`).
 - **Razón Técnica:** Nadie llama a un local de ropa diciendo _"Mi pedido es 42a2c581-4d0b-47c8-85e8-9990b5ed7fba"_. Los clientes y el personal administrativo necesitan un código corto y memorable para seguimiento y comprobantes físicos.
 
+### 3.5. Restricciones CHECK y RLS
+
+- **Decisión:** PostgreSQL rechaza stock negativo, movimientos con delta 0 y precios en cero, y todas las tablas tienen RLS activo (migración `0002_rls_y_checks`). El código de la sección 2 muestra la forma de las tablas; la versión vigente es la de `src/modules/*/infrastructure/schema.ts`.
+- **Razón Técnica:** Son la última barrera si un caso de uso tiene un bug o si alguien escribe por fuera de la app.
+
 ---
 
 ## 4. Configuración Crítica de Conexión: Pooler de Supabase

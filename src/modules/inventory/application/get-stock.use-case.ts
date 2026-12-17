@@ -1,91 +1,47 @@
-import { eq, desc, inArray } from 'drizzle-orm';
+import 'server-only';
+import { desc, eq, inArray } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { inventory, stockMovements } from '../infrastructure/schema';
 import type { InventoryItem, StockMovementRecord } from '../domain/types';
 
+// Si la base falla, el error se propaga: responder "0 unidades" sería mentir sobre el stock.
 export class GetStockUseCase {
-    async getByVariantId(variantId: string): Promise<InventoryItem> {
-        try {
-            const rows = await db
-                .select()
-                .from(inventory)
-                .where(eq(inventory.variantId, variantId))
-                .limit(1);
+  /** Las variantes sin fila de inventario no aparecen en el mapa (equivalen a stock 0). */
+  async getByVariantIds(variantIds: string[]): Promise<Map<string, InventoryItem>> {
+    if (variantIds.length === 0) return new Map();
 
-            if (rows.length === 0) {
-                return {
-                    variantId,
-                    quantity: 0,
-                    reservedQuantity: 0,
-                    availableQuantity: 0,
-                    updatedAt: new Date(),
-                };
-            }
+    const rows = await db
+      .select()
+      .from(inventory)
+      .where(inArray(inventory.variantId, variantIds));
 
-            const item = rows[0];
-            return {
-                variantId: item.variantId,
-                quantity: item.quantity,
-                reservedQuantity: item.reservedQuantity,
-                availableQuantity: item.quantity - item.reservedQuantity,
-                updatedAt: item.updatedAt,
-            };
-        } catch {
-            return {
-                variantId,
-                quantity: 0,
-                reservedQuantity: 0,
-                availableQuantity: 0,
-                updatedAt: new Date(),
-            };
-        }
-    }
+    return new Map(
+      rows.map((row) => [
+        row.variantId,
+        { ...row, availableQuantity: row.quantity - row.reservedQuantity },
+      ])
+    );
+  }
 
-    async getByVariantIds(variantIds: string[]): Promise<Map<string, InventoryItem>> {
-        const map = new Map<string, InventoryItem>();
-        if (variantIds.length === 0) return map;
+  async getByVariantId(variantId: string): Promise<InventoryItem> {
+    const stock = await this.getByVariantIds([variantId]);
+    return (
+      stock.get(variantId) ?? {
+        variantId,
+        quantity: 0,
+        reservedQuantity: 0,
+        availableQuantity: 0,
+        updatedAt: new Date(),
+      }
+    );
+  }
 
-        try {
-            const rows = await db
-                .select()
-                .from(inventory)
-                .where(inArray(inventory.variantId, variantIds));
-
-            for (const row of rows) {
-                map.set(row.variantId, {
-                    variantId: row.variantId,
-                    quantity: row.quantity,
-                    reservedQuantity: row.reservedQuantity,
-                    availableQuantity: row.quantity - row.reservedQuantity,
-                    updatedAt: row.updatedAt,
-                });
-            }
-        } catch {
-            // Fallback
-        }
-
-        return map;
-    }
-
-    async getMovements(variantId: string, limit = 10): Promise<StockMovementRecord[]> {
-        try {
-            const rows = await db
-                .select()
-                .from(stockMovements)
-                .where(eq(stockMovements.variantId, variantId))
-                .orderBy(desc(stockMovements.createdAt))
-                .limit(limit);
-
-            return rows.map((r) => ({
-                id: r.id,
-                variantId: r.variantId,
-                delta: r.delta,
-                reason: r.reason,
-                referenceId: r.referenceId,
-                createdAt: r.createdAt,
-            }));
-        } catch {
-            return [];
-        }
-    }
+  async getMovements(variantId: string, limit = 10): Promise<StockMovementRecord[]> {
+    return db
+      .select()
+      .from(stockMovements)
+      .where(eq(stockMovements.variantId, variantId))
+      .orderBy(desc(stockMovements.createdAt))
+      .limit(limit);
+  }
 }

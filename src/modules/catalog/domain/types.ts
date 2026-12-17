@@ -1,5 +1,6 @@
-
 import { z } from 'zod';
+import { isAllowedImageUrl } from '@/lib/images/allowed-hosts';
+import type { DomainError } from '@/lib/result';
 
 export interface Category {
   id: string;
@@ -69,7 +70,10 @@ export function findMatchingVariant(
   color: string
 ): ProductVariant | undefined {
   return variants.find(
-    (v) => v.isActive && v.size.toLowerCase() === size.toLowerCase() && v.color.toLowerCase() === color.toLowerCase()
+    (v) =>
+      v.isActive &&
+      v.size.toLowerCase() === size.toLowerCase() &&
+      v.color.toLowerCase() === color.toLowerCase()
   );
 }
 
@@ -108,23 +112,24 @@ export function isCombinationAvailable(
   color: string
 ): boolean {
   return variants.some(
-    (v) => v.isActive && v.size.toLowerCase() === size.toLowerCase() && v.color.toLowerCase() === color.toLowerCase()
+    (v) =>
+      v.isActive &&
+      v.size.toLowerCase() === size.toLowerCase() &&
+      v.color.toLowerCase() === color.toLowerCase()
   );
 }
 
 /**
  * Calcula el resumen de catálogo (precios, rangos, imágenes) a partir de un producto y sus relaciones.
  */
-export function buildCatalogItem(
-  product: {
-    id: string;
-    slug: string;
-    title: string;
-    category: Category;
-    variants: ProductVariant[];
-    images: ProductImage[];
-  }
-): CatalogItem {
+export function buildCatalogItem(product: {
+  id: string;
+  slug: string;
+  title: string;
+  category: Category;
+  variants: ProductVariant[];
+  images: ProductImage[];
+}): CatalogItem {
   const activeVariants = product.variants.filter((v) => v.isActive);
 
   const prices = activeVariants.map((v) => v.priceInCents);
@@ -152,7 +157,8 @@ export function buildCatalogItem(
     primaryImageAlt: primary?.altText ?? product.title,
     minPriceInCents: minPrice,
     maxPriceInCents: maxPrice,
-    compareAtPriceInCents: compareAtPrice && compareAtPrice > minPrice ? compareAtPrice : null,
+    compareAtPriceInCents:
+      compareAtPrice && compareAtPrice > minPrice ? compareAtPrice : null,
     availableSizes: uniqueSizes,
     availableColors: uniqueColors,
     hasDiscount: Boolean(compareAtPrice && compareAtPrice > minPrice),
@@ -163,67 +169,131 @@ export function buildCatalogItem(
 // Tipos y Esquemas para el Panel de Administración
 // ---------------------------------------------------------------------------
 
-export interface AdminProductListItem {
-  id: string;
-  slug: string;
-  title: string;
-  categoryName: string;
-  categoryId: string;
-  isActive: boolean;
-  variantCount: number;
-  totalStock: number;
-  minPriceInCents: number;
-  maxPriceInCents: number;
-  primaryImageUrl: string;
-  variants: {
-    id: string;
-    sku: string;
-    size: string;
-    color: string;
-    stock: number;
-  }[];
+/** Producto para el backoffice: incluye inactivos. El stock lo agrega el módulo admin. */
+export interface CatalogAdminProduct extends ProductDetail {
   updatedAt: Date;
 }
 
-export interface AdminProductDetailVariant extends ProductVariant {
-  stock: number;
-  reserved: number;
+export interface AdminProductFilters {
+  search?: string;
+  categoryId?: string;
+  status?: 'all' | 'active' | 'inactive';
 }
 
-export interface AdminProductDetail extends Omit<ProductDetail, 'variants'> {
-  variants: AdminProductDetailVariant[];
+export type CatalogError = DomainError<
+  | 'VALIDATION'
+  | 'DUPLICATE_SKU'
+  | 'DUPLICATE_SLUG'
+  | 'DUPLICATE_VARIANT'
+  | 'CATEGORY_NOT_FOUND'
+  | 'PRODUCT_NOT_FOUND'
+  | 'UNEXPECTED'
+>;
+
+// Los máximos coinciden con las columnas de PostgreSQL: sin ellos el error llegaría desde la
+// base. El precio tope ($20.000.000) entra en un entero de 32 bits expresado en centavos.
+const MAX_PRICE_IN_CENTS = 2_000_000_000;
+
+const priceInCentsSchema = z
+  .number()
+  .int()
+  .positive('El precio debe ser mayor a 0')
+  .max(MAX_PRICE_IN_CENTS, 'El precio no puede superar $20.000.000');
+
+export const createProductVariantSchema = z
+  .object({
+    sku: z
+      .string()
+      .trim()
+      .min(3, 'El SKU debe tener al menos 3 caracteres')
+      .max(50, 'El SKU no puede superar 50 caracteres'),
+    size: z
+      .string()
+      .trim()
+      .min(1, 'El talle es requerido')
+      .max(20, 'El talle no puede superar 20 caracteres'),
+    color: z
+      .string()
+      .trim()
+      .min(1, 'El color es requerido')
+      .max(50, 'El color no puede superar 50 caracteres'),
+    priceInCents: priceInCentsSchema,
+    compareAtPriceInCents: priceInCentsSchema.nullable().optional(),
+    initialStock: z
+      .number()
+      .int()
+      .min(0, 'El stock no puede ser negativo')
+      .max(100_000, 'El stock inicial no puede superar 100.000 unidades')
+      .default(0),
+    isActive: z.boolean().default(true),
+  })
+  .strict()
+  .refine((v) => !v.compareAtPriceInCents || v.compareAtPriceInCents > v.priceInCents, {
+    message: 'El precio anterior debe ser mayor al precio de venta',
+    path: ['compareAtPriceInCents'],
+  });
+
+function hasDuplicates(values: string[]): boolean {
+  return new Set(values.map((v) => v.toLowerCase())).size !== values.length;
 }
 
-export const createProductVariantSchema = z.object({
-  id: z.string().uuid().optional(),
-  sku: z.string().trim().min(3, 'El SKU debe tener al menos 3 caracteres'),
-  size: z.string().trim().min(1, 'El talle es requerido'),
-  color: z.string().trim().min(1, 'El color es requerido'),
-  priceInCents: z.number().int().positive('El precio debe ser mayor a 0'),
-  compareAtPriceInCents: z.number().int().positive().nullable().optional(),
-  initialStock: z.number().int().min(0, 'El stock no puede ser negativo').default(0),
-  isActive: z.boolean().default(true),
-});
-
-export const createProductSchema = z.object({
-  title: z.string().trim().min(3, 'El título debe tener al menos 3 caracteres'),
-  slug: z.string().trim().min(3, 'El slug debe tener al menos 3 caracteres'),
-  categoryId: z.string().uuid('Categoría inválida'),
-  description: z.string().trim().default(''),
-  isActive: z.boolean().default(true),
-  variants: z
-    .array(createProductVariantSchema)
-    .min(1, 'Debés agregar al menos una variante de talle/color'),
-  images: z
-    .array(
-      z.object({
-        url: z.string().url('URL de imagen inválida'),
-        altText: z.string().trim().min(1, 'Texto alternativo requerido'),
-        sortOrder: z.number().int().default(0),
-      })
-    )
-    .default([]),
-});
+export const createProductSchema = z
+  .object({
+    title: z
+      .string()
+      .trim()
+      .min(3, 'El título debe tener al menos 3 caracteres')
+      .max(200, 'El título no puede superar 200 caracteres'),
+    slug: z
+      .string()
+      .trim()
+      .min(3, 'El slug debe tener al menos 3 caracteres')
+      .max(150, 'El slug no puede superar 150 caracteres')
+      .regex(
+        /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+        'El slug solo admite minúsculas, números y guiones'
+      ),
+    categoryId: z.string().uuid('Categoría inválida'),
+    description: z.string().trim().default(''),
+    isActive: z.boolean().default(true),
+    variants: z
+      .array(createProductVariantSchema)
+      .min(1, 'Debés agregar al menos una variante de talle/color')
+      .refine((list) => !hasDuplicates(list.map((v) => v.sku)), 'Hay SKUs repetidos')
+      .refine(
+        (list) => !hasDuplicates(list.map((v) => JSON.stringify([v.size, v.color]))),
+        'Hay variantes repetidas con el mismo talle y color'
+      ),
+    images: z
+      .array(
+        z
+          .object({
+            url: z
+              .string()
+              .trim()
+              .url('URL de imagen inválida')
+              .refine(
+                isAllowedImageUrl,
+                'La imagen debe estar alojada en Supabase Storage o images.unsplash.com'
+              ),
+            altText: z
+              .string()
+              .trim()
+              .min(1, 'Texto alternativo requerido')
+              .max(200, 'El texto alternativo no puede superar 200 caracteres'),
+            sortOrder: z.number().int().default(0),
+          })
+          .strict()
+      )
+      .min(1, 'Debés cargar al menos una imagen'),
+  })
+  .strict();
 
 export type CreateProductInput = z.infer<typeof createProductSchema>;
 
+export const setProductStatusSchema = z
+  .object({
+    productId: z.string().uuid('ID de producto inválido'),
+    isActive: z.boolean(),
+  })
+  .strict();

@@ -84,3 +84,13 @@ Para evitar incidentes de seguridad:
 - Ningún secreto (`SUPABASE_SERVICE_ROLE_KEY`, `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `RESEND_API_KEY`) puede comenzar con `NEXT_PUBLIC_`.
 - El archivo `.env.example` se mantiene actualizado en el repositorio con nombres de variables y descripciones, pero sin valores reales.
 - Las variables de entorno se validan obligatoriamente con Zod en `src/lib/env/index.ts` al inicializar la app. Si falta un secreto, la aplicación lanza un error fatal en el arranque y no atiende peticiones en un estado inseguro.
+
+---
+
+## 4. Autorización del Panel y Row Level Security
+
+- **Rol de administrador:** tener sesión con MFA no alcanza. Se exige `app_metadata.role = 'admin'`, que solo puede escribirse con la service role key. `user_metadata` no sirve: cada usuario edita la suya.
+- **Dos barreras:** `src/middleware.ts` filtra la navegación y `requireAdmin()` protege cada página y cada Server Action. Toda action nueva de `/admin` debe llamarla en su primera línea.
+- **Alta de administradores:** `pnpm admin:create correo@ejemplo.com`. Si el usuario ya existe, solo le otorga el rol.
+- **Registro público:** debe estar deshabilitado en Supabase (Authentication → Sign In / Providers → _Allow new users to sign up_).
+- **RLS:** activo y sin políticas en todas las tablas, lo que bloquea la API REST con la clave anon. Cada tabla nueva lleva `.enableRLS()`; un test de integración falla si alguna queda sin protección.

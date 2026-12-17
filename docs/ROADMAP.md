@@ -80,6 +80,10 @@ flowchart LR
 
 ### Corte 3: Backoffice de Productos y Gestión de Stock
 
+> Se entrega en dos partes. **3a:** listado, alta, ajuste de stock atómico, rol de administrador
+> y RLS. **3b (pendiente):** edición de productos, variantes nuevas en productos existentes y
+> carga de imágenes a Supabase Storage.
+
 - **Alcance:**
   - Tablas Drizzle: `inventory` y `stock_movements`.
   - Vistas de administración en `/admin/productos`:

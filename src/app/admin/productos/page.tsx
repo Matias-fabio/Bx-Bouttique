@@ -9,34 +9,40 @@ import {
   XCircle,
   ExternalLink,
 } from 'lucide-react';
-import {
-  getAdminProductsList,
-  getCategories,
-} from '@/modules/catalog/contracts';
+import { redirect } from 'next/navigation';
+import { z } from 'zod';
+import { listProductsWithStock, requireAdmin } from '@/modules/admin/contracts';
+import { getCategories } from '@/modules/catalog/contracts';
 import { Money } from '@/lib/money';
 import { ProductStatusToggle } from './components/ProductStatusToggle';
 import { AdjustStockModal } from './components/AdjustStockModal';
 import { ProductFilters } from './components/ProductFilters';
 
 interface AdminProductsPageProps {
-  searchParams?: Promise<{
-    search?: string;
-    categoria?: string;
-    estado?: 'all' | 'active' | 'inactive';
-  }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export default async function AdminProductsPage(props: AdminProductsPageProps) {
-  const searchParams = props.searchParams ? await props.searchParams : {};
-  const search = searchParams.search ?? '';
-  const selectedCategory = searchParams.categoria ?? 'all';
-  const selectedStatus = searchParams.estado ?? 'all';
+// Un filtro inválido en la URL se ignora en lugar de romper la página
+const filtersSchema = z.object({
+  search: z.string().max(200).optional().catch(undefined),
+  categoria: z.string().uuid().optional().catch(undefined),
+  estado: z.enum(['all', 'active', 'inactive']).catch('all'),
+});
+
+// Caché: dinámica (lee cookies). Stock y precios siempre en tiempo real.
+export default async function AdminProductsPage({
+  searchParams,
+}: AdminProductsPageProps) {
+  const session = await requireAdmin();
+  if (!session.success) redirect('/admin/login');
+
+  const filters = filtersSchema.parse(await searchParams);
 
   const [productsList, categories] = await Promise.all([
-    getAdminProductsList({
-      search,
-      categoryId: selectedCategory,
-      status: selectedStatus,
+    listProductsWithStock({
+      search: filters.search,
+      categoryId: filters.categoria,
+      status: filters.estado,
     }),
     getCategories(),
   ]);
@@ -55,13 +61,14 @@ export default async function AdminProductsPage(props: AdminProductsPageProps) {
             </span>
           </div>
           <p className="text-xs sm:text-sm text-ink/70">
-            Administrá prendas, variantes de talle/color y controlá el stock físico en tiempo real.
+            Administrá prendas, variantes de talle/color y controlá el stock físico en
+            tiempo real.
           </p>
         </div>
 
         <Link
           href="/admin/productos/nuevo"
-          className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-pill bg-terracotta-deep text-white text-xs font-bold hover:bg-terracotta-hover transition-all active:scale-[0.98] shadow-xs"
+          className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-pill bg-terracotta-deep text-white text-xs font-bold hover:bg-terracotta-hover transition-all active:scale-95 shadow-xs"
         >
           <Plus className="w-4 h-4" />
           <span>Nuevo Producto</span>
@@ -79,14 +86,15 @@ export default async function AdminProductsPage(props: AdminProductsPageProps) {
           </div>
           <h2 className="text-base font-bold text-ink">No se encontraron productos</h2>
           <p className="text-xs text-ink/70 max-w-sm mx-auto">
-            No hay prendas que coincidan con los filtros seleccionados o todavía no cargaste productos.
+            No hay prendas que coincidan con los filtros seleccionados o todavía no
+            cargaste productos.
           </p>
         </div>
       ) : (
         <div className="bg-white rounded-card border border-sand/60 shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs text-ink">
-              <thead className="bg-cream/70 text-ink/70 font-semibold border-b border-sand/60 uppercase tracking-wider text-[10px]">
+              <thead className="bg-cream/70 text-ink/70 font-semibold border-b border-sand/60 uppercase tracking-wider text-2xs">
                 <tr>
                   <th scope="col" className="px-5 py-3.5">
                     Prenda
@@ -98,7 +106,7 @@ export default async function AdminProductsPage(props: AdminProductsPageProps) {
                     Precio
                   </th>
                   <th scope="col" className="px-4 py-3.5">
-                    Stock Disponible
+                    Stock Físico
                   </th>
                   <th scope="col" className="px-4 py-3.5">
                     Estado
@@ -122,19 +130,21 @@ export default async function AdminProductsPage(props: AdminProductsPageProps) {
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
                           <div className="w-11 h-11 rounded-img overflow-hidden bg-sand/30 shrink-0 relative border border-sand/60">
-                            <Image
-                              src={prod.primaryImageUrl}
-                              alt={prod.title}
-                              fill
-                              sizes="44px"
-                              className="object-cover"
-                            />
+                            {prod.primaryImageUrl && (
+                              <Image
+                                src={prod.primaryImageUrl}
+                                alt={prod.title}
+                                fill
+                                sizes="44px"
+                                className="object-cover"
+                              />
+                            )}
                           </div>
                           <div>
                             <span className="font-bold text-ink block group-hover:text-terracotta-deep transition-colors">
                               {prod.title}
                             </span>
-                            <span className="text-[11px] text-ink/50">
+                            <span className="text-2xs text-ink/50">
                               {prod.variantCount}{' '}
                               {prod.variantCount === 1 ? 'variante' : 'variantes'}
                             </span>
@@ -144,7 +154,7 @@ export default async function AdminProductsPage(props: AdminProductsPageProps) {
 
                       {/* Categoría */}
                       <td className="px-4 py-3.5">
-                        <span className="px-2.5 py-1 rounded-pill bg-peach/50 text-[11px] font-medium text-ink/80">
+                        <span className="px-2.5 py-1 rounded-pill bg-peach/50 text-2xs font-medium text-ink/80">
                           {prod.categoryName}
                         </span>
                       </td>
@@ -164,18 +174,18 @@ export default async function AdminProductsPage(props: AdminProductsPageProps) {
                       {/* Stock Badge */}
                       <td className="px-4 py-3.5">
                         {isOutOfStock ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-pill bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-semibold">
-                            <XCircle className="w-3.5 h-3.5 text-rose-600" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-pill bg-error-soft border border-error text-error text-2xs font-semibold">
+                            <XCircle className="w-3.5 h-3.5" />
                             <span>Agotado (0 un.)</span>
                           </span>
                         ) : isLowStock ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-pill bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold">
-                            <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-pill bg-warning-soft border border-warning text-warning text-2xs font-semibold">
+                            <AlertTriangle className="w-3.5 h-3.5" />
                             <span>Poco stock ({prod.totalStock} un.)</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-pill bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-semibold">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-pill bg-success-soft border border-success text-success text-2xs font-semibold">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
                             <span>{prod.totalStock} unidades</span>
                           </span>
                         )}
@@ -185,7 +195,7 @@ export default async function AdminProductsPage(props: AdminProductsPageProps) {
                       <td className="px-4 py-3.5">
                         <ProductStatusToggle
                           productId={prod.id}
-                          initialStatus={prod.isActive}
+                          isActive={prod.isActive}
                         />
                       </td>
 

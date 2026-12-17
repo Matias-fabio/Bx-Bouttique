@@ -26,6 +26,19 @@ export class Money {
   }
 
   /**
+   * Interpreta un importe escrito en formato argentino ("28000", "28.000", "28.000,50").
+   * Opera sobre el texto para no pasar nunca por punto flotante. Retorna null si es inválido.
+   */
+  static parsePesos(input: string): Money | null {
+    const match = /^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?$/.exec(input.trim());
+    if (!match) return null;
+
+    const pesos = match[1].replaceAll('.', '');
+    const cents = Number(pesos + (match[2] ?? '').padEnd(2, '0'));
+    return Number.isSafeInteger(cents) ? new Money(cents) : null;
+  }
+
+  /**
    * Crea una instancia de $0 ARS.
    */
   static zero(): Money {

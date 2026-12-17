@@ -1,18 +1,13 @@
 import type { NextConfig } from 'next';
+import { ALLOWED_IMAGE_HOSTS } from './src/lib/images/allowed-hosts';
 
 const nextConfig: NextConfig = {
-  // Configuración de orígenes de imágenes permitidos para next/image
+  // Orígenes permitidos para next/image: bucket de Supabase y fotos de prueba de Unsplash
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '*.supabase.co', // Imágenes subidas al bucket de Supabase
-      },
-      {
-        protocol: 'https',
-        hostname: 'images.unsplash.com', // Imágenes de catálogo de prueba
-      },
-    ],
+    remotePatterns: ALLOWED_IMAGE_HOSTS.map((hostname) => ({
+      protocol: 'https' as const,
+      hostname,
+    })),
   },
 };
 

@@ -1,10 +1,15 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Sparkles } from 'lucide-react';
+import { redirect } from 'next/navigation';
+import { requireAdmin } from '@/modules/admin/contracts';
 import { getCategories } from '@/modules/catalog/contracts';
 import { CreateProductForm } from './components/CreateProductForm';
 
 export default async function NewProductPage() {
+  const session = await requireAdmin();
+  if (!session.success) redirect('/admin/login');
+
   const categories = await getCategories();
 
   return (
@@ -28,7 +33,8 @@ export default async function NewProductPage() {
           </span>
         </div>
         <p className="text-xs sm:text-sm text-ink/70">
-          Completá los datos de la prenda, definí los talles y colores disponibles e inicializá el stock en depósito.
+          Completá los datos de la prenda, definí los talles y colores disponibles e
+          inicializá el stock en depósito.
         </p>
       </div>
 

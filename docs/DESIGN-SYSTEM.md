@@ -27,6 +27,13 @@ Los valores visuales del proyecto se centralizan como variables CSS en `src/styl
     --color-white: #ffffff; /* Blanco puro para contrastes altos */
     --color-error: #b3261e; /* Mensajes de error en formularios */
 
+    /* Estados del backoffice (no forman parte de la paleta de marca aprobada) */
+    --color-error-soft: #fbeae9;
+    --color-success: #4b5a33;
+    --color-success-soft: #eef1e6;
+    --color-warning: #855312;
+    --color-warning-soft: #fbf0dc;
+
     /* 2. Radios de Curvatura Específicos */
     --radius-sm: 8px;
     --radius-md: 14px;
@@ -45,6 +52,8 @@ Al configurar el tema, disponemos de clases legibles y semánticas:
 - **Textos:** `text-ink`, `text-terracotta`, `text-terracotta-deep`, `text-olive`, `text-error`.
 - **Bordes:** `border-sand`, `border-ink`, `border-terracotta-deep`.
 - **Radios:** `rounded-img` (18px), `rounded-card` (28px), `rounded-pill` (9999px).
+- **Estados del backoffice:** `bg-success-soft text-success`, `bg-warning-soft text-warning`, `bg-error-soft text-error`.
+- **Texto mínimo del panel:** `text-2xs` (11px). **Alto de modales:** `max-h-modal`.
 
 ---
 

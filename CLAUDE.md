@@ -60,6 +60,8 @@ pnpm typecheck        # Ejecuta tsc --noEmit para verificar tipos
 # Testing
 pnpm test             # Ejecuta tests con Vitest
 pnpm test:watch       # Ejecuta Vitest en modo observador
+pnpm db:test:up       # Levanta el Postgres descartable de tests (requiere Docker)
+pnpm test:integration # Ejecuta los *.integration.test.ts contra ese Postgres
 pnpm test:e2e         # Ejecuta Playwright para tests E2E
 
 # Base de datos (Drizzle)

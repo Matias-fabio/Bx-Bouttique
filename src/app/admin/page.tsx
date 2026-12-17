@@ -9,13 +9,12 @@ import {
     ExternalLink,
     ArrowRight,
 } from 'lucide-react';
-import { createClient } from '@/lib/supabase/server';
+import { redirect } from 'next/navigation';
+import { requireAdmin } from '@/modules/admin/contracts';
 
 export default async function AdminDashboardPage() {
-    const supabase = await createClient();
-    const {
-        data: { user },
-    } = await supabase.auth.getUser();
+    const session = await requireAdmin();
+    if (!session.success) redirect('/admin/login');
 
     return (
         <div className="space-y-8 sm:space-y-10">
@@ -27,7 +26,7 @@ export default async function AdminDashboardPage() {
                         <span>Panel de Administración Activo</span>
                     </div>
                     <h1 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
-                        ¡Hola, {user?.email?.split('@')[0] ?? 'Admin'}!
+                        ¡Hola, {session.data.email.split('@')[0] || 'Admin'}!
                     </h1>
                     <p className="text-xs sm:text-sm text-ink/70 max-w-2xl">
                         Tu sesión cuenta con protección criptográfica de segundo factor (TOTP). Desde este panel podrás gestionar el catálogo, variantes y stock físico de BX Boutique.

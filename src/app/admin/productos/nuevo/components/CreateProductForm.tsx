@@ -1,14 +1,9 @@
 'use client';
 
-import React, { useState, useActionState, useEffect } from 'react';
+import React, { startTransition, useActionState, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  Plus,
-  Trash2,
-  AlertCircle,
-  Image as ImageIcon,
-  ArrowRight,
-} from 'lucide-react';
+import { Plus, Trash2, AlertCircle, Image as ImageIcon, ArrowRight } from 'lucide-react';
+import { Money } from '@/lib/money';
 import { Button } from '@/ui/components/Button';
 import { createProductAction } from '../../actions';
 import type { Category } from '@/modules/catalog/contracts';
@@ -21,10 +16,20 @@ interface VariantRow {
   sku: string;
   size: string;
   color: string;
-  priceInPesos: number;
-  compareAtPriceInPesos: number | '';
+  // Importes como texto, tal como se escriben: Money los convierte a centavos sin decimales
+  price: string;
+  compareAtPrice: string;
   initialStock: number;
 }
+
+const EMPTY_VARIANT: VariantRow = {
+  sku: '',
+  size: '',
+  color: '',
+  price: '',
+  compareAtPrice: '',
+  initialStock: 0,
+};
 
 export function CreateProductForm({ categories }: CreateProductFormProps) {
   const router = useRouter();
@@ -36,37 +41,16 @@ export function CreateProductForm({ categories }: CreateProductFormProps) {
   const [isActive, setIsActive] = useState(true);
 
   // Imágenes
-  const [imageUrl, setImageUrl] = useState(
-    'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800'
-  );
+  const [imageUrl, setImageUrl] = useState('');
   const [imageAlt, setImageAlt] = useState('');
 
   // Variantes
-  const [variants, setVariants] = useState<VariantRow[]>([
-    {
-      sku: 'REM-MOD-NEG-S',
-      size: 'S',
-      color: 'Negro',
-      priceInPesos: 28000,
-      compareAtPriceInPesos: '',
-      initialStock: 10,
-    },
-    {
-      sku: 'REM-MOD-NEG-M',
-      size: 'M',
-      color: 'Negro',
-      priceInPesos: 28000,
-      compareAtPriceInPesos: '',
-      initialStock: 15,
-    },
-  ]);
+  const [variants, setVariants] = useState<VariantRow[]>([EMPTY_VARIANT]);
+  const [formError, setFormError] = useState<string | null>(null);
 
-  const [state, formAction, isPending] = useActionState(
-    createProductAction,
-    null
-  );
+  const [state, formAction, isPending] = useActionState(createProductAction, null);
 
-  // Auto-generar slug y SKU base cuando el usuario escribe el título
+  // Auto-generar el slug cuando el usuario escribe el título
   const handleTitleChange = (val: string) => {
     setTitle(val);
     const generatedSlug = val
@@ -78,23 +62,13 @@ export function CreateProductForm({ categories }: CreateProductFormProps) {
       .replace(/^-+|-+$/g, '');
 
     setSlug(generatedSlug);
-    if (!imageAlt) {
-      setImageAlt(`${val} - Vista principal`);
-    }
   };
 
+  // La nueva fila repite color y precios de la última: lo habitual es que solo cambie el talle
   const handleAddVariant = () => {
-    const skuPrefix = slug ? slug.toUpperCase().slice(0, 6) : 'PROD';
     setVariants((prev) => [
       ...prev,
-      {
-        sku: `${skuPrefix}-VAR-${prev.length + 1}`,
-        size: 'L',
-        color: 'Negro',
-        priceInPesos: prev[0]?.priceInPesos ?? 25000,
-        compareAtPriceInPesos: '',
-        initialStock: 5,
-      },
+      { ...(prev.at(-1) ?? EMPTY_VARIANT), sku: '', size: '', initialStock: 0 },
     ]);
   };
 
@@ -120,48 +94,64 @@ export function CreateProductForm({ categories }: CreateProductFormProps) {
     }
   }, [state, router]);
 
-  const handleSubmit = (formData: FormData) => {
-    // Empaquetar todo el payload validado en centavos
-    const payload = {
-      title,
-      slug,
-      categoryId,
-      description,
-      isActive,
-      variants: variants.map((v) => ({
-        sku: v.sku.trim(),
-        size: v.size.trim(),
-        color: v.color.trim(),
-        priceInCents: Math.round(Number(v.priceInPesos) * 100),
-        compareAtPriceInCents:
-          v.compareAtPriceInPesos !== ''
-            ? Math.round(Number(v.compareAtPriceInPesos) * 100)
-            : null,
-        initialStock: Number(v.initialStock) || 0,
-        isActive: true,
-      })),
-      images: imageUrl
-        ? [
-            {
-              url: imageUrl.trim(),
-              altText: imageAlt.trim() || title,
-              sortOrder: 1,
-            },
-          ]
-        : [],
-    };
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
 
-    formData.set('productData', JSON.stringify(payload));
-    formAction(formData);
+    const parsedVariants = [];
+    for (const { price, compareAtPrice, ...variant } of variants) {
+      const priceMoney = Money.parsePesos(price);
+      const compareAtMoney = compareAtPrice.trim()
+        ? Money.parsePesos(compareAtPrice)
+        : null;
+
+      if (!priceMoney || (compareAtPrice.trim() && !compareAtMoney)) {
+        setFormError(
+          `Revisá los precios de la variante ${variant.size} ${variant.color}. Ejemplos válidos: 28000 o 28.000,50.`
+        );
+        return;
+      }
+      parsedVariants.push({
+        ...variant,
+        priceInCents: priceMoney.cents,
+        compareAtPriceInCents: compareAtMoney?.cents ?? null,
+      });
+    }
+
+    setFormError(null);
+    const formData = new FormData();
+    formData.set(
+      'productData',
+      JSON.stringify({
+        title,
+        slug,
+        categoryId,
+        description,
+        isActive,
+        variants: parsedVariants,
+        images: [
+          {
+            url: imageUrl,
+            altText: imageAlt.trim() || `${title} - Vista principal`,
+            sortOrder: 1,
+          },
+        ],
+      })
+    );
+    startTransition(() => formAction(formData));
   };
 
+  const errorMessage = formError ?? (state?.success === false ? state.error : null);
+
   return (
-    <form action={handleSubmit} className="space-y-8">
+    <form onSubmit={handleSubmit} className="space-y-8">
       {/* Mensaje de Error */}
-      {state?.error && (
-        <div className="p-3.5 rounded-card bg-red-50 border border-red-200 text-red-800 text-xs flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-          <span>{state.error}</span>
+      {errorMessage && (
+        <div
+          role="alert"
+          className="p-3.5 rounded-card bg-error-soft border border-error text-error text-xs flex items-center gap-2"
+        >
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{errorMessage}</span>
         </div>
       )}
 
@@ -298,7 +288,7 @@ export function CreateProductForm({ categories }: CreateProductFormProps) {
             <h2 className="text-sm font-bold text-ink uppercase tracking-wider">
               3. Variantes de Talle, Color y Stock
             </h2>
-            <p className="text-[11px] text-ink/60">
+            <p className="text-2xs text-ink/60">
               Cada combinación define un SKU y su stock físico inicial en depósito.
             </p>
           </div>
@@ -316,78 +306,83 @@ export function CreateProductForm({ categories }: CreateProductFormProps) {
           {variants.map((variant, index) => (
             <div
               key={index}
-              className="p-4 bg-cream/40 rounded-card border border-sand/60 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 items-end"
+              className="p-4 bg-cream/40 rounded-card border border-sand/60 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-7 gap-3 items-end"
             >
               <div className="space-y-1">
-                <label className="text-[10px] font-semibold text-ink/70 uppercase">
+                <label className="text-2xs font-semibold text-ink/70 uppercase">
                   Talle
                 </label>
                 <input
                   type="text"
                   required
                   value={variant.size}
-                  onChange={(e) =>
-                    handleUpdateVariant(index, 'size', e.target.value)
-                  }
+                  onChange={(e) => handleUpdateVariant(index, 'size', e.target.value)}
                   placeholder="S, M, L..."
                   className="w-full h-9 px-2 text-xs bg-white border border-sand rounded-pill text-center font-bold text-ink focus:ring-1 focus:ring-ink"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-semibold text-ink/70 uppercase">
+                <label className="text-2xs font-semibold text-ink/70 uppercase">
                   Color
                 </label>
                 <input
                   type="text"
                   required
                   value={variant.color}
-                  onChange={(e) =>
-                    handleUpdateVariant(index, 'color', e.target.value)
-                  }
+                  onChange={(e) => handleUpdateVariant(index, 'color', e.target.value)}
                   placeholder="Negro, Crudo..."
                   className="w-full h-9 px-3 text-xs bg-white border border-sand rounded-pill text-ink focus:ring-1 focus:ring-ink"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-semibold text-ink/70 uppercase">
+                <label className="text-2xs font-semibold text-ink/70 uppercase">
                   SKU
                 </label>
                 <input
                   type="text"
                   required
                   value={variant.sku}
-                  onChange={(e) =>
-                    handleUpdateVariant(index, 'sku', e.target.value)
-                  }
+                  onChange={(e) => handleUpdateVariant(index, 'sku', e.target.value)}
                   placeholder="REM-01"
-                  className="w-full h-9 px-2 text-[11px] font-mono bg-white border border-sand rounded-pill text-ink focus:ring-1 focus:ring-ink"
+                  className="w-full h-9 px-2 text-2xs font-mono bg-white border border-sand rounded-pill text-ink focus:ring-1 focus:ring-ink"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-semibold text-ink/70 uppercase">
+                <label className="text-2xs font-semibold text-ink/70 uppercase">
                   Precio ($ ARS)
                 </label>
                 <input
-                  type="number"
-                  min={1}
+                  type="text"
+                  inputMode="decimal"
                   required
-                  value={variant.priceInPesos}
-                  onChange={(e) =>
-                    handleUpdateVariant(
-                      index,
-                      'priceInPesos',
-                      parseFloat(e.target.value) || 0
-                    )
-                  }
+                  value={variant.price}
+                  onChange={(e) => handleUpdateVariant(index, 'price', e.target.value)}
+                  placeholder="28.000"
                   className="w-full h-9 px-3 text-xs bg-white border border-sand rounded-pill font-semibold text-ink focus:ring-1 focus:ring-ink"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-semibold text-ink/70 uppercase">
+                <label className="text-2xs font-semibold text-ink/70 uppercase">
+                  Precio anterior
+                </label>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={variant.compareAtPrice}
+                  onChange={(e) =>
+                    handleUpdateVariant(index, 'compareAtPrice', e.target.value)
+                  }
+                  placeholder="Opcional"
+                  className="w-full h-9 px-3 text-xs bg-white border border-sand rounded-pill font-semibold text-ink focus:ring-1 focus:ring-ink"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-2xs font-semibold text-ink/70 uppercase">
                   Stock Inicial
                 </label>
                 <input
@@ -402,7 +397,7 @@ export function CreateProductForm({ categories }: CreateProductFormProps) {
                       parseInt(e.target.value, 10) || 0
                     )
                   }
-                  className="w-full h-9 px-2 text-xs bg-white border border-sand rounded-pill text-center font-bold text-emerald-800 focus:ring-1 focus:ring-ink"
+                  className="w-full h-9 px-2 text-xs bg-white border border-sand rounded-pill text-center font-bold text-ink focus:ring-1 focus:ring-ink"
                 />
               </div>
 
@@ -411,7 +406,7 @@ export function CreateProductForm({ categories }: CreateProductFormProps) {
                   type="button"
                   disabled={variants.length <= 1}
                   onClick={() => handleRemoveVariant(index)}
-                  className="w-9 h-9 rounded-pill flex items-center justify-center text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                  className="w-9 h-9 rounded-pill flex items-center justify-center text-error hover:bg-error-soft border border-transparent hover:border-error transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                   title="Eliminar variante"
                 >
                   <Trash2 className="w-4 h-4" />

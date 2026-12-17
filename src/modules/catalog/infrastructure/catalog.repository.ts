@@ -1,5 +1,7 @@
+import 'server-only';
 import { eq, asc } from 'drizzle-orm';
 import { db } from '@/lib/db';
+import { env } from '@/lib/env';
 import { categories, products } from './schema';
 import {
   type Category,
@@ -8,6 +10,16 @@ import {
   buildCatalogItem,
 } from '../domain/types';
 import { SEED_CATEGORIES, SEED_PRODUCTS } from '@/lib/db/seed-data';
+
+/**
+ * Los datos de demostración solo reemplazan a la base cuando no responde en desarrollo.
+ * En producción mostrarían productos y precios ficticios, así que el error se propaga.
+ */
+function seedOrThrow<T>(error: unknown, getSeed: () => T): T {
+  if (env.NODE_ENV === 'production') throw error;
+  console.warn('[catalog] La base no responde: se usan los datos de demostración');
+  return getSeed();
+}
 
 export interface CatalogRepository {
   getCategories(): Promise<Category[]>;
@@ -23,19 +35,15 @@ export class DrizzleCatalogRepository implements CatalogRepository {
         orderBy: [asc(categories.sortOrder)],
       });
 
-      if (rows && rows.length > 0) {
-        return rows.map((r) => ({
-          id: r.id,
-          slug: r.slug,
-          name: r.name,
-          sortOrder: r.sortOrder,
-          isActive: r.isActive,
-        }));
-      }
-      return SEED_CATEGORIES;
-    } catch {
-      // Fallback resiliente si la base de datos no está levantada en entorno de desarrollo
-      return SEED_CATEGORIES;
+      return rows.map((r) => ({
+        id: r.id,
+        slug: r.slug,
+        name: r.name,
+        sortOrder: r.sortOrder,
+        isActive: r.isActive,
+      }));
+    } catch (error: unknown) {
+      return seedOrThrow(error, () => SEED_CATEGORIES);
     }
   }
 
@@ -50,32 +58,13 @@ export class DrizzleCatalogRepository implements CatalogRepository {
         },
       });
 
-      if (rows && rows.length > 0) {
-        let items = rows.map((r) =>
-          buildCatalogItem({
-            id: r.id,
-            slug: r.slug,
-            title: r.title,
-            category: r.category,
-            variants: r.variants.map((v) => ({
-              ...v,
-              compareAtPriceInCents: v.compareAtPriceInCents,
-            })),
-            images: r.images,
-          })
-        );
-
-        if (categorySlug) {
-          items = items.filter((i) => i.categorySlug.toLowerCase() === categorySlug.toLowerCase());
-        }
-
-        return items;
-      }
-
-      return this.filterSeedCatalog(categorySlug);
-    } catch {
-      // Fallback resiliente
-      return this.filterSeedCatalog(categorySlug);
+      const items = rows.map((r) => buildCatalogItem(r));
+      if (!categorySlug) return items;
+      return items.filter(
+        (i) => i.categorySlug.toLowerCase() === categorySlug.toLowerCase()
+      );
+    } catch (error: unknown) {
+      return seedOrThrow(error, () => this.filterSeedCatalog(categorySlug));
     }
   }
 
@@ -90,31 +79,33 @@ export class DrizzleCatalogRepository implements CatalogRepository {
         },
       });
 
-      if (row && row.isActive) {
-        return {
-          id: row.id,
-          slug: row.slug,
-          title: row.title,
-          description: row.description,
-          isActive: row.isActive,
-          category: row.category,
-          variants: row.variants.filter((v) => v.isActive),
-          images: [...row.images].sort((a, b) => a.sortOrder - b.sortOrder),
-        };
-      }
+      // Inexistente o pausado: para el público es lo mismo
+      if (!row?.isActive) return null;
 
-      const seedMatch = SEED_PRODUCTS.find((p) => p.slug === slug && p.isActive);
-      return seedMatch ?? null;
-    } catch {
-      const seedMatch = SEED_PRODUCTS.find((p) => p.slug === slug && p.isActive);
-      return seedMatch ?? null;
+      return {
+        id: row.id,
+        slug: row.slug,
+        title: row.title,
+        description: row.description,
+        isActive: row.isActive,
+        category: row.category,
+        variants: row.variants.filter((v) => v.isActive),
+        images: [...row.images].sort((a, b) => a.sortOrder - b.sortOrder),
+      };
+    } catch (error: unknown) {
+      return seedOrThrow(
+        error,
+        () => SEED_PRODUCTS.find((p) => p.slug === slug && p.isActive) ?? null
+      );
     }
   }
 
   private filterSeedCatalog(categorySlug?: string): CatalogItem[] {
     let list = SEED_PRODUCTS.map((p) => buildCatalogItem(p));
     if (categorySlug) {
-      list = list.filter((i) => i.categorySlug.toLowerCase() === categorySlug.toLowerCase());
+      list = list.filter(
+        (i) => i.categorySlug.toLowerCase() === categorySlug.toLowerCase()
+      );
     }
     return list;
   }

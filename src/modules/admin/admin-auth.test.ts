@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+    evaluateAdminAccess,
     validateLoginInput,
     validateMfaVerifyInput,
 } from './contracts';
@@ -122,30 +123,25 @@ describe('Admin Auth - Validaciones de Entrada (Zod)', () => {
         });
     });
 
-    describe('Reglas de Transición AAL (MFA)', () => {
-        function evaluateAccess(
-            user: { id: string } | null,
-            aal: { currentLevel: 'aal1' | 'aal2'; nextLevel: 'aal1' | 'aal2' } | null
-        ) {
-            if (!user) return 'redirect_login';
-            if (aal?.currentLevel !== 'aal2') return 'require_mfa';
-            return 'grant_access';
-        }
+    describe('evaluateAdminAccess', () => {
+        const admin = { app_metadata: { role: 'admin' } };
 
-        it('debe redirigir a login si el usuario es anónimo', () => {
-            expect(evaluateAccess(null, null)).toBe('redirect_login');
+        it('exige login a un usuario anónimo', () => {
+            expect(evaluateAdminAccess(null, null)).toBe('login_required');
         });
 
-        it('debe exigir MFA si el usuario solo ingresó con contraseña (AAL1)', () => {
-            const user = { id: 'usr_1' };
-            const aal = { currentLevel: 'aal1' as const, nextLevel: 'aal2' as const };
-            expect(evaluateAccess(user, aal)).toBe('require_mfa');
+        it('rechaza a quien no tiene el rol, incluso con AAL2', () => {
+            expect(evaluateAdminAccess({ app_metadata: {} }, 'aal2')).toBe('forbidden');
+            expect(evaluateAdminAccess({}, 'aal2')).toBe('forbidden');
         });
 
-        it('debe permitir acceso al panel únicamente cuando AAL2 está verificado', () => {
-            const user = { id: 'usr_1' };
-            const aal = { currentLevel: 'aal2' as const, nextLevel: 'aal2' as const };
-            expect(evaluateAccess(user, aal)).toBe('grant_access');
+        it('exige MFA a un admin que solo ingresó con contraseña (AAL1)', () => {
+            expect(evaluateAdminAccess(admin, 'aal1')).toBe('mfa_required');
+            expect(evaluateAdminAccess(admin, null)).toBe('mfa_required');
+        });
+
+        it('permite el acceso únicamente a un admin con AAL2', () => {
+            expect(evaluateAdminAccess(admin, 'aal2')).toBe('granted');
         });
     });
 });

@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import {
+    hasAdminRole,
     loginSchema,
     mfaVerifySchema,
     type AuthState,
@@ -36,6 +37,16 @@ export async function loginWithPasswordAction(
         return {
             status: 'error',
             message: 'Correo electrónico o contraseña incorrectos.',
+        };
+    }
+
+    // Sin el rol no se ofrece enrolar MFA: un usuario registrado por su cuenta podría vincular
+    // su propio segundo factor y pasar por administrador.
+    if (!hasAdminRole(authData.user)) {
+        await supabase.auth.signOut();
+        return {
+            status: 'error',
+            message: 'Esta cuenta no tiene permisos de administrador.',
         };
     }
 

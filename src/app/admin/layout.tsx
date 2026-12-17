@@ -4,11 +4,10 @@ import {
     ShieldCheck,
     LogOut,
     Package,
-    Layers,
     ExternalLink,
     Store,
 } from 'lucide-react';
-import { createClient } from '@/lib/supabase/server';
+import { requireAdmin } from '@/modules/admin/contracts';
 import { logoutAction } from '@/app/admin/actions';
 import { Button } from '@/ui/components/Button';
 
@@ -17,16 +16,11 @@ export default async function AdminLayout({
 }: {
     children: React.ReactNode;
 }) {
-    const supabase = await createClient();
-    const {
-        data: { user },
-    } = await supabase.auth.getUser();
+    const session = await requireAdmin();
 
-    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-    const isFullyAuthenticated = user && aal?.currentLevel === 'aal2';
-
-    // Si no está completamente autenticado con AAL2 (ej: en /admin/login), solo muestra el contenido
-    if (!isFullyAuthenticated) {
+    // Sin acceso completo (ej: en /admin/login) solo se muestra el contenido, sin la barra.
+    // El layout no protege nada: cada página y cada action llaman a requireAdmin().
+    if (!session.success) {
         return <div className="min-h-screen bg-cream">{children}</div>;
     }
 
@@ -63,13 +57,6 @@ export default async function AdminLayout({
                                 <Package className="w-3.5 h-3.5" />
                                 <span>Productos</span>
                             </Link>
-                            <span
-                                className="px-3 py-1.5 rounded-pill text-ink/40 cursor-not-allowed flex items-center gap-1.5"
-                                title="Disponible en Corte 3"
-                            >
-                                <Layers className="w-3.5 h-3.5" />
-                                <span>Stock (Corte 3)</span>
-                            </span>
                         </nav>
                     </div>
 
@@ -84,7 +71,7 @@ export default async function AdminLayout({
 
                         {/* Email del admin */}
                         <span className="text-xs text-ink/70 font-medium hidden lg:inline-block">
-                            {user.email}
+                            {session.data.email}
                         </span>
 
                         {/* Enlace para ver la tienda pública */}

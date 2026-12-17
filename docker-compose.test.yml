@@ -1,0 +1,18 @@
+# Postgres descartable para los tests de integración. Los datos viven en memoria (tmpfs).
+services:
+  test-db:
+    image: postgres:16-alpine
+    container_name: bx-boutique-test-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: bx_boutique_test
+    ports:
+      - '127.0.0.1:54329:5432'
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d bx_boutique_test']
+      interval: 1s
+      timeout: 3s
+      retries: 30
