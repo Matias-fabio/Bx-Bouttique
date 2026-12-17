@@ -7,6 +7,7 @@ import {
     Sparkles,
     ShoppingBag,
     ExternalLink,
+    ArrowRight,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 
@@ -61,9 +62,13 @@ export default async function AdminDashboardPage() {
                             </p>
                         </div>
                         <div className="pt-2">
-                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-ink/40 bg-cream px-3 py-1.5 rounded-pill border border-sand/60">
-                                <span>Próximo módulo: Corte 3</span>
-                            </span>
+                            <Link
+                                href="/admin/productos"
+                                className="inline-flex items-center gap-1.5 text-xs font-bold text-terracotta-deep hover:text-terracotta-hover transition-colors"
+                            >
+                                <span>Administrar productos</span>
+                                <ArrowRight className="w-3.5 h-3.5" />
+                            </Link>
                         </div>
                     </div>
 
@@ -79,9 +84,13 @@ export default async function AdminDashboardPage() {
                             </p>
                         </div>
                         <div className="pt-2">
-                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-ink/40 bg-cream px-3 py-1.5 rounded-pill border border-sand/60">
-                                <span>Próximo módulo: Corte 3</span>
-                            </span>
+                            <Link
+                                href="/admin/productos"
+                                className="inline-flex items-center gap-1.5 text-xs font-bold text-terracotta-deep hover:text-terracotta-hover transition-colors"
+                            >
+                                <span>Administrar productos</span>
+                                <ArrowRight className="w-3.5 h-3.5" />
+                            </Link>
                         </div>
                     </div>
 

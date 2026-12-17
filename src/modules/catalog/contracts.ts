@@ -9,6 +9,10 @@ export type {
   ProductDetail,
   ProductVariant,
   ProductImage,
+  AdminProductListItem,
+  AdminProductDetail,
+  AdminProductDetailVariant,
+  CreateProductInput,
 } from './domain/types';
 
 export {
@@ -16,6 +20,8 @@ export {
   getAvailableSizesForColor,
   getAvailableColorsForSize,
   isCombinationAvailable,
+  createProductSchema,
+  createProductVariantSchema,
 } from './domain/types';
 
 export type { CatalogResult };
@@ -35,3 +41,32 @@ export async function getProductBySlug(slug: string) {
 export async function getCategories() {
   return catalogRepository.getCategories();
 }
+
+// ---------------------------------------------------------------------------
+// Operaciones de Administración
+// ---------------------------------------------------------------------------
+import { AdminProductsService } from './application/admin-products.service';
+import type { CreateProductInput } from './domain/types';
+
+const adminProductsService = new AdminProductsService();
+
+export async function getAdminProductsList(filters?: {
+  search?: string;
+  categoryId?: string;
+  status?: 'all' | 'active' | 'inactive';
+}) {
+  return adminProductsService.getProductsList(filters);
+}
+
+export async function getAdminProductById(id: string) {
+  return adminProductsService.getProductById(id);
+}
+
+export async function createAdminProduct(input: CreateProductInput) {
+  return adminProductsService.createProduct(input);
+}
+
+export async function toggleAdminProductStatus(productId: string) {
+  return adminProductsService.toggleProductStatus(productId);
+}
+

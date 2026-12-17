@@ -1,0 +1,221 @@
+import React from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import {
+  Package,
+  Plus,
+  CheckCircle2,
+  AlertTriangle,
+  XCircle,
+  ExternalLink,
+} from 'lucide-react';
+import {
+  getAdminProductsList,
+  getCategories,
+} from '@/modules/catalog/contracts';
+import { Money } from '@/lib/money';
+import { ProductStatusToggle } from './components/ProductStatusToggle';
+import { AdjustStockModal } from './components/AdjustStockModal';
+import { ProductFilters } from './components/ProductFilters';
+
+interface AdminProductsPageProps {
+  searchParams?: Promise<{
+    search?: string;
+    categoria?: string;
+    estado?: 'all' | 'active' | 'inactive';
+  }>;
+}
+
+export default async function AdminProductsPage(props: AdminProductsPageProps) {
+  const searchParams = props.searchParams ? await props.searchParams : {};
+  const search = searchParams.search ?? '';
+  const selectedCategory = searchParams.categoria ?? 'all';
+  const selectedStatus = searchParams.estado ?? 'all';
+
+  const [productsList, categories] = await Promise.all([
+    getAdminProductsList({
+      search,
+      categoryId: selectedCategory,
+      status: selectedStatus,
+    }),
+    getCategories(),
+  ]);
+
+  return (
+    <div className="space-y-6 sm:space-y-8">
+      {/* 1. Header con Título y Botón de Nuevo Producto */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
+              Catálogo de Productos
+            </h1>
+            <span className="text-xs px-2.5 py-0.5 rounded-pill bg-peach font-bold text-terracotta-deep">
+              {productsList.length}
+            </span>
+          </div>
+          <p className="text-xs sm:text-sm text-ink/70">
+            Administrá prendas, variantes de talle/color y controlá el stock físico en tiempo real.
+          </p>
+        </div>
+
+        <Link
+          href="/admin/productos/nuevo"
+          className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-pill bg-terracotta-deep text-white text-xs font-bold hover:bg-terracotta-hover transition-all active:scale-[0.98] shadow-xs"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Nuevo Producto</span>
+        </Link>
+      </div>
+
+      {/* 2. Barra de Filtros y Búsqueda (Client Component) */}
+      <ProductFilters categories={categories} />
+
+      {/* 3. Listado de Productos */}
+      {productsList.length === 0 ? (
+        <div className="bg-white rounded-card p-12 text-center border border-sand/60 space-y-3">
+          <div className="w-12 h-12 rounded-pill bg-peach/60 text-terracotta-deep flex items-center justify-center mx-auto">
+            <Package className="w-6 h-6" />
+          </div>
+          <h2 className="text-base font-bold text-ink">No se encontraron productos</h2>
+          <p className="text-xs text-ink/70 max-w-sm mx-auto">
+            No hay prendas que coincidan con los filtros seleccionados o todavía no cargaste productos.
+          </p>
+        </div>
+      ) : (
+        <div className="bg-white rounded-card border border-sand/60 shadow-xs overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs text-ink">
+              <thead className="bg-cream/70 text-ink/70 font-semibold border-b border-sand/60 uppercase tracking-wider text-[10px]">
+                <tr>
+                  <th scope="col" className="px-5 py-3.5">
+                    Prenda
+                  </th>
+                  <th scope="col" className="px-4 py-3.5">
+                    Categoría
+                  </th>
+                  <th scope="col" className="px-4 py-3.5">
+                    Precio
+                  </th>
+                  <th scope="col" className="px-4 py-3.5">
+                    Stock Disponible
+                  </th>
+                  <th scope="col" className="px-4 py-3.5">
+                    Estado
+                  </th>
+                  <th scope="col" className="px-5 py-3.5 text-right">
+                    Acciones
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-sand/40">
+                {productsList.map((prod) => {
+                  const isOutOfStock = prod.totalStock === 0;
+                  const isLowStock = prod.totalStock > 0 && prod.totalStock <= 5;
+
+                  return (
+                    <tr
+                      key={prod.id}
+                      className="hover:bg-cream/30 transition-colors group"
+                    >
+                      {/* Imagen y Título */}
+                      <td className="px-5 py-3.5">
+                        <div className="flex items-center gap-3">
+                          <div className="w-11 h-11 rounded-img overflow-hidden bg-sand/30 shrink-0 relative border border-sand/60">
+                            <Image
+                              src={prod.primaryImageUrl}
+                              alt={prod.title}
+                              fill
+                              sizes="44px"
+                              className="object-cover"
+                            />
+                          </div>
+                          <div>
+                            <span className="font-bold text-ink block group-hover:text-terracotta-deep transition-colors">
+                              {prod.title}
+                            </span>
+                            <span className="text-[11px] text-ink/50">
+                              {prod.variantCount}{' '}
+                              {prod.variantCount === 1 ? 'variante' : 'variantes'}
+                            </span>
+                          </div>
+                        </div>
+                      </td>
+
+                      {/* Categoría */}
+                      <td className="px-4 py-3.5">
+                        <span className="px-2.5 py-1 rounded-pill bg-peach/50 text-[11px] font-medium text-ink/80">
+                          {prod.categoryName}
+                        </span>
+                      </td>
+
+                      {/* Precio */}
+                      <td className="px-4 py-3.5 font-bold text-ink">
+                        {prod.minPriceInCents === prod.maxPriceInCents ? (
+                          Money.fromCents(prod.minPriceInCents).format()
+                        ) : (
+                          <span>
+                            {Money.fromCents(prod.minPriceInCents).format()} -{' '}
+                            {Money.fromCents(prod.maxPriceInCents).format()}
+                          </span>
+                        )}
+                      </td>
+
+                      {/* Stock Badge */}
+                      <td className="px-4 py-3.5">
+                        {isOutOfStock ? (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-pill bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-semibold">
+                            <XCircle className="w-3.5 h-3.5 text-rose-600" />
+                            <span>Agotado (0 un.)</span>
+                          </span>
+                        ) : isLowStock ? (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-pill bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold">
+                            <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+                            <span>Poco stock ({prod.totalStock} un.)</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-pill bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-semibold">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                            <span>{prod.totalStock} unidades</span>
+                          </span>
+                        )}
+                      </td>
+
+                      {/* Switch de Estado Activo/Inactivo */}
+                      <td className="px-4 py-3.5">
+                        <ProductStatusToggle
+                          productId={prod.id}
+                          initialStatus={prod.isActive}
+                        />
+                      </td>
+
+                      {/* Acciones */}
+                      <td className="px-5 py-3.5 text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          <Link
+                            href={`/producto/${prod.slug}`}
+                            target="_blank"
+                            className="p-1.5 text-ink/50 hover:text-ink rounded-pill hover:bg-cream transition-colors"
+                            title="Ver en tienda pública"
+                          >
+                            <ExternalLink className="w-4 h-4" />
+                          </Link>
+
+                          {/* Modal de ajuste de stock con las variantes reales del producto */}
+                          <AdjustStockModal
+                            productTitle={prod.title}
+                            variants={prod.variants}
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

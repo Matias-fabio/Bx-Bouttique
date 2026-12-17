@@ -113,13 +113,12 @@ export async function verifyMfaCodeAction(
     return { status: 'error', message: errorMsg };
 }
 
-const supabase = await createClient();
+    const supabase = await createClient();
 
-const { error: verifyError } = await supabase.auth.mfa.verify({
-    factorId: validation.data.factorId,
-    challengeId: validation.data.challengeId,
-    code: validation.data.code,
-});
+    const { error: verifyError } = await supabase.auth.mfa.challengeAndVerify({
+        factorId: validation.data.factorId,
+        code: validation.data.code,
+    });
 
 if	(verifyError) {
     return {

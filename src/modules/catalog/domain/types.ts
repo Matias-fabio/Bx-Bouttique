@@ -1,4 +1,6 @@
 
+import { z } from 'zod';
+
 export interface Category {
   id: string;
   slug: string;
@@ -156,3 +158,72 @@ export function buildCatalogItem(
     hasDiscount: Boolean(compareAtPrice && compareAtPrice > minPrice),
   };
 }
+
+// ---------------------------------------------------------------------------
+// Tipos y Esquemas para el Panel de Administración
+// ---------------------------------------------------------------------------
+
+export interface AdminProductListItem {
+  id: string;
+  slug: string;
+  title: string;
+  categoryName: string;
+  categoryId: string;
+  isActive: boolean;
+  variantCount: number;
+  totalStock: number;
+  minPriceInCents: number;
+  maxPriceInCents: number;
+  primaryImageUrl: string;
+  variants: {
+    id: string;
+    sku: string;
+    size: string;
+    color: string;
+    stock: number;
+  }[];
+  updatedAt: Date;
+}
+
+export interface AdminProductDetailVariant extends ProductVariant {
+  stock: number;
+  reserved: number;
+}
+
+export interface AdminProductDetail extends Omit<ProductDetail, 'variants'> {
+  variants: AdminProductDetailVariant[];
+}
+
+export const createProductVariantSchema = z.object({
+  id: z.string().uuid().optional(),
+  sku: z.string().trim().min(3, 'El SKU debe tener al menos 3 caracteres'),
+  size: z.string().trim().min(1, 'El talle es requerido'),
+  color: z.string().trim().min(1, 'El color es requerido'),
+  priceInCents: z.number().int().positive('El precio debe ser mayor a 0'),
+  compareAtPriceInCents: z.number().int().positive().nullable().optional(),
+  initialStock: z.number().int().min(0, 'El stock no puede ser negativo').default(0),
+  isActive: z.boolean().default(true),
+});
+
+export const createProductSchema = z.object({
+  title: z.string().trim().min(3, 'El título debe tener al menos 3 caracteres'),
+  slug: z.string().trim().min(3, 'El slug debe tener al menos 3 caracteres'),
+  categoryId: z.string().uuid('Categoría inválida'),
+  description: z.string().trim().default(''),
+  isActive: z.boolean().default(true),
+  variants: z
+    .array(createProductVariantSchema)
+    .min(1, 'Debés agregar al menos una variante de talle/color'),
+  images: z
+    .array(
+      z.object({
+        url: z.string().url('URL de imagen inválida'),
+        altText: z.string().trim().min(1, 'Texto alternativo requerido'),
+        sortOrder: z.number().int().default(0),
+      })
+    )
+    .default([]),
+});
+
+export type CreateProductInput = z.infer<typeof createProductSchema>;
+

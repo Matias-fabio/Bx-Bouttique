@@ -225,10 +225,19 @@ function LoginFormContent() {
 
                         {/* Código QR renderizado en SVG o imagen */}
                         <div className="flex justify-center p-4 bg-white rounded-card border border-sand/60">
-                            <div
-                                dangerouslySetInnerHTML={{ __html: activeState.qrCode }}
-                                className="w-48 h-48 flex items-center justify-center"
-                            />
+                            {activeState.qrCode.startsWith('data:image/') ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                    src={activeState.qrCode}
+                                    alt="Código QR de autenticación TOTP"
+                                    className="w-48 h-48 object-contain"
+                                />
+                            ) : (
+                                <div
+                                    dangerouslySetInnerHTML={{ __html: activeState.qrCode }}
+                                    className="w-48 h-48 flex items-center justify-center [&>svg]:w-full [&>svg]:h-full"
+                                />
+                            )}
                         </div>
 
                         <div className="text-center space-y-1">

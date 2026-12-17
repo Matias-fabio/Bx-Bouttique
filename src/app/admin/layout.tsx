@@ -56,13 +56,13 @@ export default async function AdminLayout({
                             >
                                 Inicio
                             </Link>
-                            <span
-                                className="px-3 py-1.5 rounded-pill text-ink/40 cursor-not-allowed flex items-center gap-1.5"
-                                title="Disponible en Corte 3"
+                            <Link
+                                href="/admin/productos"
+                                className="px-3 py-1.5 rounded-pill text-ink/70 hover:text-ink hover:bg-peach/50 transition-colors flex items-center gap-1.5"
                             >
                                 <Package className="w-3.5 h-3.5" />
-                                <span>Productos (Corte 3)</span>
-                            </span>
+                                <span>Productos</span>
+                            </Link>
                             <span
                                 className="px-3 py-1.5 rounded-pill text-ink/40 cursor-not-allowed flex items-center gap-1.5"
                                 title="Disponible en Corte 3"

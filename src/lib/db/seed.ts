@@ -1,5 +1,11 @@
 import { db, client } from './index';
-import { categories, products, productVariants, productImages } from './schema';
+import {
+  categories,
+  products,
+  productVariants,
+  productImages,
+  inventory,
+} from './schema';
 import { SEED_CATEGORIES, SEED_PRODUCTS } from './seed-data';
 
 async function seed() {
@@ -74,6 +80,16 @@ async function seed() {
               isActive: variant.isActive,
             },
           });
+
+        // Inicializar stock inicial en inventario si no existe
+        await db
+          .insert(inventory)
+          .values({
+            variantId: variant.id,
+            quantity: 12,
+            reservedQuantity: 0,
+          })
+          .onConflictDoNothing();
       }
 
       // Imágenes
