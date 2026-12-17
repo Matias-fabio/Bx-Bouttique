@@ -10,6 +10,7 @@
       isCombinationAvailable,
       type ProductVariant,
     } from '@/modules/catalog/domain/types';
+    import { compareSizes } from '@/modules/catalog/domain/variant-order';
 
 export interface VariantSelectorProps {
   variants: ProductVariant[];
@@ -23,7 +24,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
   className,
 }) => {
   // Obtener listas únicas de talles y colores disponibles
-  const allSizes = Array.from(new Set(variants.map((v) => v.size)));
+  const allSizes = Array.from(new Set(variants.map((v) => v.size))).sort(compareSizes);
   const allColors = Array.from(new Set(variants.map((v) => v.color)));
 
   // Variante inicial por defecto (primera activa)
@@ -66,7 +67,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
               {price}
             </span>
             {comparePrice && (
-              <span className="text-base sm:text-lg text-ink/50 line-through">
+              <span className="text-base sm:text-lg text-ink/70 line-through">
                 {comparePrice}
               </span>
             )}

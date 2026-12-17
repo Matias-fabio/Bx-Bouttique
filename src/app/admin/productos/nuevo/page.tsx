@@ -1,10 +1,10 @@
 import React from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Sparkles } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/modules/admin/contracts';
 import { getCategories } from '@/modules/catalog/contracts';
-import { CreateProductForm } from './components/CreateProductForm';
+import { ProductForm } from '../components/ProductForm';
 
 export default async function NewProductPage() {
   const session = await requireAdmin();
@@ -18,7 +18,7 @@ export default async function NewProductPage() {
       <div>
         <Link
           href="/admin/productos"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink/60 hover:text-ink transition-colors mb-3"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink/70 hover:text-ink transition-colors mb-3"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Volver al catálogo</span>
@@ -27,10 +27,6 @@ export default async function NewProductPage() {
           <h1 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
             Alta de Producto
           </h1>
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-pill bg-peach text-terracotta-deep text-xs font-semibold">
-            <Sparkles className="w-3 h-3" />
-            <span>Corte 3</span>
-          </span>
         </div>
         <p className="text-xs sm:text-sm text-ink/70">
           Completá los datos de la prenda, definí los talles y colores disponibles e
@@ -40,7 +36,7 @@ export default async function NewProductPage() {
 
       {/* Formulario Interactivo */}
       <div className="bg-white rounded-card p-6 sm:p-8 border border-sand/60 shadow-xs">
-        <CreateProductForm categories={categories} />
+        <ProductForm categories={categories} />
       </div>
     </div>
   );

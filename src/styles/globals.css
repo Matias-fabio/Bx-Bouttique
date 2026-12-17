@@ -3,23 +3,24 @@
 @tailwind utilities;
 
 :root {
-  /* Paleta oficial "Calma urbana" */
-  --color-cream: #fdfaf4;
-  --color-peach: #fbe9df;
-  --color-sand: #d2b9ab;
-  --color-terracotta: #bb7869;
-  --color-terracotta-deep: #9a5a4c;
-  --color-terracotta-hover: #7f4a3e;
-  --color-ink: #2b2523;
-  --color-olive: #6f7d52;
-  --color-error: #b3261e;
+  /* Paleta oficial "Calma urbana". Se definen como canales RGB (no en hexadecimal) para que
+     Tailwind pueda aplicar opacidad: bg-peach/70, text-ink/70, etc. */
+  --color-cream: 253 250 244; /* #fdfaf4 */
+  --color-peach: 251 233 223; /* #fbe9df */
+  --color-sand: 210 185 171; /* #d2b9ab */
+  --color-terracotta: 187 120 105; /* #bb7869 */
+  --color-terracotta-deep: 154 90 76; /* #9a5a4c */
+  --color-terracotta-hover: 127 74 62; /* #7f4a3e */
+  --color-ink: 43 37 35; /* #2b2523 */
+  --color-olive: 111 125 82; /* #6f7d52 */
+  --color-error: 179 38 30; /* #b3261e */
 
   /* Estados del backoffice */
-  --color-error-soft: #fbeae9;
-  --color-success: #4b5a33;
-  --color-success-soft: #eef1e6;
-  --color-warning: #855312;
-  --color-warning-soft: #fbf0dc;
+  --color-error-soft: 251 234 233; /* #fbeae9 */
+  --color-success: 75 90 51; /* #4b5a33 */
+  --color-success-soft: 238 241 230; /* #eef1e6 */
+  --color-warning: 133 83 18; /* #855312 */
+  --color-warning-soft: 251 240 220; /* #fbf0dc */
 
   /* Radios de curvatura */
   --radius-img: 18px;
@@ -28,7 +29,7 @@
 }
 
 body {
-  background-color: var(--color-cream);
-  color: var(--color-ink);
+  background-color: rgb(var(--color-cream));
+  color: rgb(var(--color-ink));
   min-height: 100vh;
 }

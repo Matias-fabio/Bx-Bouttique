@@ -49,7 +49,7 @@ export function AdjustStockModal({ productTitle, variants }: AdjustStockModalPro
             <Dialog.Close asChild>
               <button
                 type="button"
-                className="w-8 h-8 rounded-pill hover:bg-cream flex items-center justify-center text-ink/60 hover:text-ink transition-colors"
+                className="w-8 h-8 rounded-pill hover:bg-cream flex items-center justify-center text-ink/70 hover:text-ink transition-colors"
                 aria-label="Cerrar"
               >
                 <X className="w-4 h-4" />
@@ -235,7 +235,7 @@ function AdjustStockForm({ variants, onDone }: AdjustStockFormProps) {
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Ej: Remito Taller #142 o Rotura en perchero"
-            className="w-full h-11 px-4 text-xs bg-cream/50 border border-sand rounded-pill text-ink focus:outline-none focus:ring-2 focus:ring-ink placeholder:text-ink/40"
+            className="w-full h-11 px-4 text-xs bg-cream/50 border border-sand rounded-pill text-ink focus:outline-none focus:ring-2 focus:ring-ink placeholder:text-ink/70"
           />
         </div>
 

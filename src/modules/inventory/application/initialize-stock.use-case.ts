@@ -18,7 +18,7 @@ export class InitializeStockUseCase {
       variantId,
       delta: quantity,
       reason: 'restock',
-      referenceId: 'Stock inicial al crear producto',
+      referenceId: 'Stock inicial de la variante',
     });
   }
 }

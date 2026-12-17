@@ -8,6 +8,7 @@ import {
   AlertTriangle,
   XCircle,
   ExternalLink,
+  Pencil,
 } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
@@ -141,10 +142,13 @@ export default async function AdminProductsPage({
                             )}
                           </div>
                           <div>
-                            <span className="font-bold text-ink block group-hover:text-terracotta-deep transition-colors">
+                            <Link
+                              href={`/admin/productos/${prod.id}`}
+                              className="font-bold text-ink block hover:underline group-hover:text-terracotta-deep transition-colors"
+                            >
                               {prod.title}
-                            </span>
-                            <span className="text-2xs text-ink/50">
+                            </Link>
+                            <span className="text-2xs text-ink/70">
                               {prod.variantCount}{' '}
                               {prod.variantCount === 1 ? 'variante' : 'variantes'}
                             </span>
@@ -203,9 +207,16 @@ export default async function AdminProductsPage({
                       <td className="px-5 py-3.5 text-right">
                         <div className="flex items-center justify-end gap-2">
                           <Link
+                            href={`/admin/productos/${prod.id}`}
+                            className="p-1.5 text-ink/70 hover:text-ink rounded-pill hover:bg-cream transition-colors"
+                            title="Editar producto"
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </Link>
+                          <Link
                             href={`/producto/${prod.slug}`}
                             target="_blank"
-                            className="p-1.5 text-ink/50 hover:text-ink rounded-pill hover:bg-cream transition-colors"
+                            className="p-1.5 text-ink/70 hover:text-ink rounded-pill hover:bg-cream transition-colors"
                             title="Ver en tienda pública"
                           >
                             <ExternalLink className="w-4 h-4" />

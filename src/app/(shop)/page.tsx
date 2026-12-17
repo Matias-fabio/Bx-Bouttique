@@ -39,7 +39,7 @@ export default async function HomePage(props: HomePageProps) {
           <h2 className="text-base sm:text-lg font-bold text-ink tracking-tight">
             Explorá por categoría
           </h2>
-          <span className="text-xs text-ink/60 font-medium">
+          <span className="text-xs text-ink/70 font-medium">
             {catalog.items.length} {catalog.items.length === 1 ? 'prenda' : 'prendas'}
           </span>
         </div>
@@ -79,7 +79,7 @@ export default async function HomePage(props: HomePageProps) {
             <p className="text-base font-semibold text-ink">
               No encontramos prendas en esta categoría por el momento.
             </p>
-            <p className="text-xs sm:text-sm text-ink/60">
+            <p className="text-xs sm:text-sm text-ink/70">
               Podés explorar todas las prendas disponibles en nuestra tienda.
             </p>
             <div className="pt-2">

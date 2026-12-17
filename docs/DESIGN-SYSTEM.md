@@ -16,23 +16,23 @@ Los valores visuales del proyecto se centralizan como variables CSS en `src/styl
 @layer base {
   :root {
     /* 1. Colores de la Marca (Aprobados por la clienta) */
-    --color-cream: #fdfaf4; /* Fondo principal de la tienda */
-    --color-peach: #fbe9df; /* Fondos de tarjetas, secciones destacadas, banners */
-    --color-sand: #d2b9ab; /* Bordes, líneas divisorias y separadores sutiles */
-    --color-terracotta: #bb7869; /* Acentos decorativos y títulos grandes (NO texto chico con blanco) */
-    --color-terracotta-deep: #9a5a4c; /* Botones primarios, links, pastilla de precio (Texto blanco: Cumple AA) */
-    --color-terracotta-hover: #7f4a3e; /* Estado hover de botones primarios */
-    --color-ink: #2b2523; /* Texto principal y títulos (nunca negro puro #000) */
-    --color-olive: #6f7d52; /* Etiquetas de estado ("Nuevo", "Últimos disponibles") */
-    --color-white: #ffffff; /* Blanco puro para contrastes altos */
-    --color-error: #b3261e; /* Mensajes de error en formularios */
+    --color-cream: 253 250 244; /* #fdfaf4 · Fondo principal de la tienda */
+    --color-peach: 251 233 223; /* #fbe9df · Fondos de tarjetas, secciones destacadas, banners */
+    --color-sand: 210 185 171; /* #d2b9ab · Bordes, líneas divisorias y separadores sutiles */
+    --color-terracotta: 187 120 105; /* #bb7869 · Acentos decorativos y títulos grandes (NO texto chico con blanco) */
+    --color-terracotta-deep: 154 90 76; /* #9a5a4c · Botones primarios, links, pastilla de precio (Texto blanco: Cumple AA) */
+    --color-terracotta-hover: 127 74 62; /* #7f4a3e · Estado hover de botones primarios */
+    --color-ink: 43 37 35; /* #2b2523 · Texto principal y títulos (nunca negro puro #000) */
+    --color-olive: 111 125 82; /* #6f7d52 · Etiquetas de estado ("Nuevo", "Últimos disponibles") */
+    --color-white: 255 255 255; /* #ffffff · Blanco puro para contrastes altos */
+    --color-error: 179 38 30; /* #b3261e · Mensajes de error en formularios */
 
     /* Estados del backoffice (no forman parte de la paleta de marca aprobada) */
-    --color-error-soft: #fbeae9;
-    --color-success: #4b5a33;
-    --color-success-soft: #eef1e6;
-    --color-warning: #855312;
-    --color-warning-soft: #fbf0dc;
+    --color-error-soft: 251 234 233; /* #fbeae9 */
+    --color-success: 75 90 51; /* #4b5a33 */
+    --color-success-soft: 238 241 230; /* #eef1e6 */
+    --color-warning: 133 83 18; /* #855312 */
+    --color-warning-soft: 251 240 220; /* #fbf0dc */
 
     /* 2. Radios de Curvatura Específicos */
     --radius-sm: 8px;
@@ -53,6 +53,8 @@ Al configurar el tema, disponemos de clases legibles y semánticas:
 - **Bordes:** `border-sand`, `border-ink`, `border-terracotta-deep`.
 - **Radios:** `rounded-img` (18px), `rounded-card` (28px), `rounded-pill` (9999px).
 - **Estados del backoffice:** `bg-success-soft text-success`, `bg-warning-soft text-warning`, `bg-error-soft text-error`.
+- **Opacidad:** los colores se definen como canales RGB (`43 37 35`) para que funcionen `bg-peach/70` o `border-sand/60`. En hexadecimal, Tailwind 3 descarta esas clases sin avisar.
+- **Texto atenuado:** `text-ink/70` es el mínimo para texto (5,2:1 sobre durazno). Valores menores no cumplen AA: solo para íconos decorativos y opciones deshabilitadas.
 - **Texto mínimo del panel:** `text-2xs` (11px). **Alto de modales:** `max-h-modal`.
 
 ---

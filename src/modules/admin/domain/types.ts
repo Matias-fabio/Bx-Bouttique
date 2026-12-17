@@ -48,6 +48,27 @@ export interface AdminUser {
     email: string;
 }
 
+/** Producto completo para el formulario de edición. */
+export interface AdminProductDetail {
+    id: string;
+    slug: string;
+    title: string;
+    description: string;
+    categoryId: string;
+    isActive: boolean;
+    variants: {
+        id: string;
+        sku: string;
+        size: string;
+        color: string;
+        priceInCents: number;
+        compareAtPriceInCents: number | null;
+        isActive: boolean;
+        stock: number;
+    }[];
+    images: { url: string; altText: string }[];
+}
+
 /** Fila del listado de productos: datos de catálogo combinados con el stock físico. */
 export interface AdminProductListItem {
     id: string;

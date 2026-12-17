@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import { Montserrat } from 'next/font/google';
 import '../styles/globals.css';
-import { Header } from '@/ui/layout/Header';
-import { Footer } from '@/ui/layout/Footer';
 
 // Configuración de Montserrat como variable font
 const montserrat = Montserrat({
@@ -32,9 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es-AR" className={montserrat.variable}>
       <body className="font-sans bg-cream text-ink antialiased flex flex-col min-h-screen">
-        <Header />
-        <main className="flex-1 w-full">{children}</main>
-        <Footer />
+        {children}
       </body>
     </html>
   );

@@ -8,27 +8,27 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        cream: 'var(--color-cream)',
-        peach: 'var(--color-peach)',
-        sand: 'var(--color-sand)',
+        cream: 'rgb(var(--color-cream) / <alpha-value>)',
+        peach: 'rgb(var(--color-peach) / <alpha-value>)',
+        sand: 'rgb(var(--color-sand) / <alpha-value>)',
         terracotta: {
-          DEFAULT: 'var(--color-terracotta)',
-          deep: 'var(--color-terracotta-deep)',
-          hover: 'var(--color-terracotta-hover)',
+          DEFAULT: 'rgb(var(--color-terracotta) / <alpha-value>)',
+          deep: 'rgb(var(--color-terracotta-deep) / <alpha-value>)',
+          hover: 'rgb(var(--color-terracotta-hover) / <alpha-value>)',
         },
-        ink: 'var(--color-ink)',
-        olive: 'var(--color-olive)',
+        ink: 'rgb(var(--color-ink) / <alpha-value>)',
+        olive: 'rgb(var(--color-olive) / <alpha-value>)',
         error: {
-          DEFAULT: 'var(--color-error)',
-          soft: 'var(--color-error-soft)',
+          DEFAULT: 'rgb(var(--color-error) / <alpha-value>)',
+          soft: 'rgb(var(--color-error-soft) / <alpha-value>)',
         },
         success: {
-          DEFAULT: 'var(--color-success)',
-          soft: 'var(--color-success-soft)',
+          DEFAULT: 'rgb(var(--color-success) / <alpha-value>)',
+          soft: 'rgb(var(--color-success-soft) / <alpha-value>)',
         },
         warning: {
-          DEFAULT: 'var(--color-warning)',
-          soft: 'var(--color-warning-soft)',
+          DEFAULT: 'rgb(var(--color-warning) / <alpha-value>)',
+          soft: 'rgb(var(--color-warning-soft) / <alpha-value>)',
         },
       },
       borderRadius: {

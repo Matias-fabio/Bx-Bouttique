@@ -1,5 +1,5 @@
 import 'server-only';
-import { eq, asc } from 'drizzle-orm';
+import { asc, desc, eq } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { env } from '@/lib/env';
 import { categories, products } from './schema';
@@ -9,6 +9,7 @@ import {
   type ProductDetail,
   buildCatalogItem,
 } from '../domain/types';
+import { sortVariants } from '../domain/variant-order';
 import { SEED_CATEGORIES, SEED_PRODUCTS } from '@/lib/db/seed-data';
 
 /**
@@ -51,6 +52,8 @@ export class DrizzleCatalogRepository implements CatalogRepository {
     try {
       const rows = await db.query.products.findMany({
         where: eq(products.isActive, true),
+        // El id desempata: sin orden explícito, editar una prenda la cambiaría de lugar
+        orderBy: [desc(products.createdAt), asc(products.id)],
         with: {
           category: true,
           variants: true,
@@ -89,7 +92,7 @@ export class DrizzleCatalogRepository implements CatalogRepository {
         description: row.description,
         isActive: row.isActive,
         category: row.category,
-        variants: row.variants.filter((v) => v.isActive),
+        variants: sortVariants(row.variants.filter((v) => v.isActive)),
         images: [...row.images].sort((a, b) => a.sortOrder - b.sortOrder),
       };
     } catch (error: unknown) {

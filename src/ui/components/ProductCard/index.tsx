@@ -71,7 +71,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, className }) 
         {/* Talles disponibles */}
         {product.availableSizes.length > 0 && (
           <div className="flex items-center gap-1.5 mt-2 flex-wrap">
-            <span className="text-[10px] text-ink/60 uppercase font-medium">Talles:</span>
+            <span className="text-[10px] text-ink/70 uppercase font-medium">Talles:</span>
             {product.availableSizes.map((size) => (
               <span
                 key={size}
@@ -88,7 +88,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, className }) 
       <div className="pt-3 sm:pt-4 mt-2 border-t border-sand/30 flex items-center justify-between gap-2">
         <div className="flex flex-col">
           {formattedComparePrice && (
-            <span className="text-[10px] sm:text-xs text-ink/50 line-through leading-none mb-0.5">
+            <span className="text-[10px] sm:text-xs text-ink/70 line-through leading-none mb-0.5">
               {formattedComparePrice}
             </span>
           )}

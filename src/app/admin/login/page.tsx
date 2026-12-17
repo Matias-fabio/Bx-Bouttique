@@ -17,6 +17,7 @@ import {
     loginWithPasswordAction,
     verifyMfaCodeAction,
 } from '@/app/admin/actions';
+import { getSafeAdminPath } from '@/modules/admin/domain/safe-redirect';
 import type { AuthState } from '@/modules/admin/contracts';
 
 const initialState: AuthState = { status: 'idle' };
@@ -24,7 +25,7 @@ const initialState: AuthState = { status: 'idle' };
 function LoginFormContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const nextUrl = searchParams.get('next') || '/admin';
+    const nextUrl = getSafeAdminPath(searchParams.get('next'));
 
     const [loginState, loginFormAction, isLoginPending] = useActionState(
         loginWithPasswordAction,
@@ -100,7 +101,7 @@ function LoginFormContent() {
                                     placeholder="admin@bxboutique.com.ar"
                                     autoComplete="email"
                                     className="w-full h-11 pl-10 pr-4 text-sm bg-cream/50 border border-sand rounded-pill
-                      text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-ink
+                      text-ink placeholder:text-ink/70 focus:outline-none focus:ring-2 focus:ring-ink
                       focus:border-transparent transition-all"
                                 />
                             </div>
@@ -124,7 +125,7 @@ function LoginFormContent() {
                                     placeholder="••••••••"
                                     autoComplete="current-password"
                                     className="w-full h-11 pl-10 pr-4 text-sm bg-cream/50 border border-sand rounded-pill
-                      text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-ink
+                      text-ink placeholder:text-ink/70 focus:outline-none focus:ring-2 focus:ring-ink
                       focus:border-transparent transition-all"
                                 />
                             </div>
@@ -147,7 +148,7 @@ function LoginFormContent() {
                 {activeState.status === 'mfa_required' && (
                     <form action={mfaFormAction} className="space-y-5">
                         <div className="p-3 bg-peach/40 rounded-card border border-sand/40 text-center space-y-1">
-                            <span className="text-[11px] font-semibold text-ink/60 uppercase tracking-wider">
+                            <span className="text-[11px] font-semibold text-ink/70 uppercase tracking-wider">
                                 Verificación en dos pasos
                             </span>
                             <p className="text-xs font-medium text-ink">
@@ -179,7 +180,7 @@ function LoginFormContent() {
                                     autoFocus
                                     placeholder="123456"
                                     className="w-full h-12 pl-10 pr-4 text-center font-mono text-lg tracking-widest bg-cream/50
-                      border border-sand rounded-pill text-ink placeholder:text-ink/30 focus:outline-none
+                      border border-sand rounded-pill text-ink placeholder:text-ink/70 focus:outline-none
                       focus:ring-2 focus:ring-ink focus:border-transparent transition-all"
                                 />
                             </div>
@@ -200,7 +201,7 @@ function LoginFormContent() {
                             <button
                                 type="button"
                                 onClick={handleResetToPassword}
-                                className="w-full py-2 text-xs font-medium text-ink/60 hover:text-ink flex items-center
+                                className="w-full py-2 text-xs font-medium text-ink/70 hover:text-ink flex items-center
                     justify-center gap-1.5 transition-colors"
                             >
                                 <ArrowLeft className="w-3.5 h-3.5" />
@@ -235,7 +236,7 @@ function LoginFormContent() {
                         </div>
 
                         <div className="text-center space-y-1">
-                            <span className="text-[10px] text-ink/50 uppercase tracking-wider">
+                            <span className="text-[10px] text-ink/70 uppercase tracking-wider">
                                 O ingresá la clave secreta manualmente:
                             </span>
                             <p className="font-mono text-xs bg-cream/70 py-1.5 px-3 rounded-pill border border-sand text-ink select-all">
@@ -286,7 +287,7 @@ function LoginFormContent() {
 export default function AdminLoginPage() {
     return (
         <div className="min-h-[80vh] flex items-center justify-center px-4 py-12 bg-cream">
-            <Suspense fallback={<div className="text-xs text-ink/60">Cargando panel...</div>}>
+            <Suspense fallback={<div className="text-xs text-ink/70">Cargando panel...</div>}>
                 <LoginFormContent />
             </Suspense>
         </div>

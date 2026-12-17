@@ -2,11 +2,19 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { createProductWithStock, requireAdmin } from '@/modules/admin/contracts';
 import {
+  createProductWithStock,
+  requireAdmin,
+  updateProductWithStock,
+} from '@/modules/admin/contracts';
+import {
+  createProductImageUpload,
   createProductSchema,
+  imageUploadSchema,
   setAdminProductStatus,
   setProductStatusSchema,
+  updateProductSchema,
+  type ImageUploadTicket,
 } from '@/modules/catalog/contracts';
 import { adjustStock, adjustStockSchema } from '@/modules/inventory/contracts';
 
@@ -40,7 +48,7 @@ function parseJson(value: FormDataEntryValue | null): unknown {
 function revalidateProducts() {
   revalidatePath('/admin/productos');
   revalidatePath('/');
-  revalidatePath('/producto/[slug]', 'page');
+  revalidatePath('/(shop)/producto/[slug]', 'page');
 }
 
 /** 1. Publicar o pausar un producto. */
@@ -109,4 +117,37 @@ export async function createProductAction(
 
   revalidateProducts();
   return { success: true, message: 'Producto creado.' };
+}
+
+/** 4. Edición de producto: datos, variantes e imágenes. */
+export async function updateProductAction(
+  _prevState: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  const session = await requireAdmin();
+  if (!session.success) return { success: false, error: session.error.message };
+
+  const input = updateProductSchema.safeParse(parseJson(formData.get('productData')));
+  if (!input.success) return firstIssue(input.error);
+
+  const result = await updateProductWithStock(input.data);
+  if (!result.success) return { success: false, error: result.error.message };
+
+  revalidateProducts();
+  return { success: true, message: 'Cambios guardados.' };
+}
+
+/** 5. Permiso temporal para subir una foto directo a Supabase Storage. */
+export async function createImageUploadAction(
+  input: unknown
+): Promise<({ success: true } & ImageUploadTicket) | { success: false; error: string }> {
+  const session = await requireAdmin();
+  if (!session.success) return { success: false, error: session.error.message };
+
+  const image = imageUploadSchema.safeParse(input);
+  if (!image.success) return firstIssue(image.error);
+
+  const result = await createProductImageUpload(image.data);
+  if (!result.success) return { success: false, error: result.error.message };
+  return { success: true, ...result.data };
 }

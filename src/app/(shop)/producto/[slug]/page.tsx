@@ -52,7 +52,7 @@ export default async function ProductPage(props: ProductPageProps) {
       {/* 1. Breadcrumbs / Volver */}
       <nav
         aria-label="Ruta de navegación"
-        className="flex items-center gap-1.5 text-xs text-ink/65 flex-wrap"
+        className="flex items-center gap-1.5 text-xs text-ink/70 flex-wrap"
       >
         <Link
           href="/"

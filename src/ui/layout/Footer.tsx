@@ -93,7 +93,7 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Copyright */}
-        <div className="pt-6 border-t border-sand/30 flex flex-col sm:flex-row items-center justify-between text-xs text-ink/60 gap-3">
+        <div className="pt-6 border-t border-sand/30 flex flex-col sm:flex-row items-center justify-between text-xs text-ink/70 gap-3">
           <p>© {new Date().getFullYear()} BX Boutique. Todos los derechos reservados.</p>
           <p>Precios expresados en Pesos Argentinos (ARS).</p>
         </div>

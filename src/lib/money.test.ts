@@ -59,3 +59,15 @@ describe('Money.parsePesos', () => {
     (input) => expect(Money.parsePesos(input)).toBeNull()
   );
 });
+
+describe('Money.toPesosInput', () => {
+  it.each([
+    [2800000, '28000'],
+    [2800050, '28000,50'],
+    [5, '0,05'],
+    [0, '0'],
+  ])('escribe %i centavos como "%s" y los recupera intactos', (cents, text) => {
+    expect(Money.fromCents(cents).toPesosInput()).toBe(text);
+    expect(Money.parsePesos(text)?.cents).toBe(cents);
+  });
+});

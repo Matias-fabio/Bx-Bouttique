@@ -1,21 +1,32 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createProductWithStock, requireAdmin } from '@/modules/admin/contracts';
-import { setAdminProductStatus } from '@/modules/catalog/contracts';
+import {
+  createProductWithStock,
+  requireAdmin,
+  updateProductWithStock,
+} from '@/modules/admin/contracts';
+import {
+  createProductImageUpload,
+  setAdminProductStatus,
+} from '@/modules/catalog/contracts';
 import { adjustStock } from '@/modules/inventory/contracts';
 import {
   adjustVariantStockAction,
+  createImageUploadAction,
   createProductAction,
   setProductStatusAction,
+  updateProductAction,
 } from './actions';
 
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/modules/admin/contracts', () => ({
   requireAdmin: vi.fn(),
   createProductWithStock: vi.fn(),
+  updateProductWithStock: vi.fn(),
 }));
 vi.mock('@/modules/catalog/contracts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/modules/catalog/contracts')>()),
   setAdminProductStatus: vi.fn(),
+  createProductImageUpload: vi.fn(),
 }));
 vi.mock('@/modules/inventory/contracts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/modules/inventory/contracts')>()),
@@ -56,6 +67,8 @@ describe('Server Actions de productos', () => {
       await setProductStatusAction(ID, false),
       await adjustVariantStockAction(null, stockForm()),
       await createProductAction(null, new FormData()),
+      await updateProductAction(null, new FormData()),
+      await createImageUploadAction({ contentType: 'image/png', size: 100 }),
     ];
 
     for (const result of results) {
@@ -64,6 +77,17 @@ describe('Server Actions de productos', () => {
     expect(setAdminProductStatus).not.toHaveBeenCalled();
     expect(adjustStock).not.toHaveBeenCalled();
     expect(createProductWithStock).not.toHaveBeenCalled();
+    expect(updateProductWithStock).not.toHaveBeenCalled();
+    expect(createProductImageUpload).not.toHaveBeenCalled();
+  });
+
+  it('no firma subidas de archivos que no son fotos', async () => {
+    const result = await createImageUploadAction({
+      contentType: 'image/svg+xml',
+      size: 100,
+    });
+    expect(result).toMatchObject({ success: false });
+    expect(createProductImageUpload).not.toHaveBeenCalled();
   });
 
   it('convierte el delta del formulario a entero', async () => {

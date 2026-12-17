@@ -38,6 +38,13 @@ export class Money {
     return Number.isSafeInteger(cents) ? new Money(cents) : null;
   }
 
+  /** Inverso de parsePesos: texto editable para un campo de formulario ("28000,50"). */
+  toPesosInput(): string {
+    const digits = String(this.cents).padStart(3, '0');
+    const cents = digits.slice(-2);
+    return digits.slice(0, -2) + (cents === '00' ? '' : `,${cents}`);
+  }
+
   /**
    * Crea una instancia de $0 ARS.
    */

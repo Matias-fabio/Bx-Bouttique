@@ -94,3 +94,13 @@ Para evitar incidentes de seguridad:
 - **Alta de administradores:** `pnpm admin:create correo@ejemplo.com`. Si el usuario ya existe, solo le otorga el rol.
 - **Registro público:** debe estar deshabilitado en Supabase (Authentication → Sign In / Providers → _Allow new users to sign up_).
 - **RLS:** activo y sin políticas en todas las tablas, lo que bloquea la API REST con la clave anon. Cada tabla nueva lleva `.enableRLS()`; un test de integración falla si alguna queda sin protección.
+- **Redirección del login:** `?next=` pasa por `getSafeAdminPath()`, que solo acepta rutas de `/admin`. Evita enlaces que lleven a un sitio falso después de ingresar.
+
+---
+
+## 5. Imágenes de Producto (Supabase Storage)
+
+- **Escritura:** el bucket `product-images` no tiene políticas. Solo se sube con un permiso firmado por el servidor después de `requireAdmin()`, válido por 2 horas y para un único archivo. La service role key nunca llega al navegador.
+- **Tipos y tamaño:** JPG, PNG, WebP o AVIF de hasta 8 MB. Lo valida el servidor y lo vuelve a imponer el bucket. SVG está prohibido porque puede contener scripts.
+- **Nombres:** aleatorios (UUID), sin datos del archivo original.
+- **Lectura:** pública. No subir fotos que no puedan ser vistas por cualquiera.
