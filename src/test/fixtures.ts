@@ -3,7 +3,7 @@ import { db } from '@/lib/db';
 import { categories, products, productVariants, inventory } from '@/lib/db/schema';
 
 export async function resetDatabase() {
-  await db.execute(sql`TRUNCATE categories, products CASCADE`);
+  await db.execute(sql`TRUNCATE categories, products, shipping_zones CASCADE`);
 }
 
 export async function createCategory(slug = 'remeras') {

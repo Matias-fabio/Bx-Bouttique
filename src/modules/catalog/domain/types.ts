@@ -43,6 +43,19 @@ export interface ProductDetail {
   images: ProductImage[];
 }
 
+/** Datos de una variante que necesita el carrito (incluye si se puede comprar hoy). */
+export interface VariantForCart {
+  variantId: string;
+  productSlug: string;
+  productTitle: string;
+  sku: string;
+  size: string;
+  color: string;
+  priceInCents: number;
+  imageUrl: string | null;
+  isPurchasable: boolean;
+}
+
 export interface CatalogItem {
   id: string;
   slug: string;

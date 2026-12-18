@@ -608,3 +608,32 @@ export const SEED_PRODUCTS: ProductDetail[] = [
     ],
   },
 ];
+
+// Tarifas de ejemplo (OPEN-QUESTIONS §2) hasta que la clienta confirme las reales.
+// Rangos de código postal aproximados: GBA real incluye algunos CPs fuera de 1500-1999.
+export const SEED_SHIPPING_ZONES = [
+  {
+    code: 'caba',
+    name: 'CABA',
+    postalCodeFrom: 1000,
+    postalCodeTo: 1499,
+    priceInCents: 450000,
+    deliveryEstimate: '24 a 48 hs hábiles',
+  },
+  {
+    code: 'gba',
+    name: 'GBA',
+    postalCodeFrom: 1500,
+    postalCodeTo: 1999,
+    priceInCents: 750000,
+    deliveryEstimate: '48 a 72 hs hábiles',
+  },
+  {
+    code: 'interior',
+    name: 'Interior del país',
+    postalCodeFrom: 2000,
+    postalCodeTo: 9999,
+    priceInCents: 1100000,
+    deliveryEstimate: '3 a 6 días hábiles',
+  },
+];

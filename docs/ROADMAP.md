@@ -101,6 +101,9 @@ flowchart LR
 
 ### Corte 4: Carrito de Compras y Cálculo de Envíos
 
+> Entregado. Tarifas de ejemplo hasta que la clienta confirme las reales (OPEN-QUESTIONS §2).
+> Ver ADR 0005.
+
 - **Alcance:**
   - Tabla Drizzle: `shipping_zones` (CABA, GBA, Resto del país, Retiro en local).
   - Estado del carrito en el cliente (almacenamiento en cookie / LocalStorage para invitados).

@@ -9,6 +9,7 @@ const TABLES = [
   'product_images',
   'inventory',
   'stock_movements',
+  'shipping_zones',
 ];
 
 describe('reglas impuestas por PostgreSQL', () => {

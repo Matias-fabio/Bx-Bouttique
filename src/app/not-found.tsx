@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ShoppingBag } from 'lucide-react';
 import { Button } from '@/ui/components/Button';
-import { ShopShell } from '@/ui/layout/ShopShell';
+import { ShopShell } from './(shop)/components/ShopShell';
 
 export default function NotFound() {
   return (

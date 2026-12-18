@@ -77,6 +77,10 @@ class MockCatalogRepository implements CatalogRepository {
     }
     return null;
   }
+
+  async getVariantsForCart() {
+    return [];
+  }
 }
 
 describe('Catalog Use Cases', () => {

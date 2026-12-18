@@ -12,7 +12,7 @@ El sistema sigue el principio de **Monolito Modular**: un único despliegue con 
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | **`catalog`**       | Gestión de productos, variantes (talle/color), categorías e imágenes. Consultas optimizadas para lectura.                       | Ninguna (módulo base).                                            |
 | **`inventory`**     | Seguimiento de stock físico, reservas temporales y auditoría de movimientos (`stock_movements`).                                | `catalog` (solo referencias a IDs de variantes).                  |
-| **`cart`**          | Representación del carrito del cliente invitado (almacenamiento en cookie/cliente) y validación de estructura.                  | `catalog` (para enriquecer ítems con datos vigentes).             |
+| **`cart`**          | Carrito del invitado en una cookie httpOnly (`variantId:cantidad`), precios y stock vigentes, y total con el envío elegido.     | `catalog`, `inventory`, `shipping` (vía sus `contracts.ts`).      |
 | **`shipping`**      | Cálculo de costos de envío según código postal/zona y reglas de retiro en el local físico.                                      | Ninguna.                                                          |
 | **`checkout`**      | Orquestador de la compra: valida stock, congela precios, calcula totales finales y genera la preferencia de Mercado Pago.       | `cart`, `catalog`, `inventory`, `shipping`, `orders`, `payments`. |
 | **`payments`**      | Integración con Mercado Pago Checkout Pro: creación de preferencias, recepción y verificación criptográfica de webhooks.        | Ninguna (infraestructura pura de pago).                           |
@@ -60,6 +60,9 @@ flowchart TD
 
     %% Relaciones entre Módulos de Dominio
     CheckoutModule --> CartModule
+    CartModule --> CatalogModule
+    CartModule --> InventoryModule
+    CartModule --> ShippingModule
     CheckoutModule --> InventoryModule
     CheckoutModule --> ShippingModule
     CheckoutModule --> OrdersModule

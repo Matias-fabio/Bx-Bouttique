@@ -11,6 +11,11 @@ export default defineConfig({
   out: './drizzle',
   dialect: 'postgresql',
   dbCredentials: {
-    url: process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/bx_boutique',
+    // Las migraciones van por una conexión de sesión (DIRECT_DATABASE_URL): el pooler en modo
+    // transacción (puerto 6543) puede cortar sentencias DDL largas.
+    url:
+      process.env.DIRECT_DATABASE_URL ||
+      process.env.DATABASE_URL ||
+      'postgresql://postgres:postgres@localhost:5432/bx_boutique',
   },
 });

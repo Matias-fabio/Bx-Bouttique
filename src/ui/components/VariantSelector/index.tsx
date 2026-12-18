@@ -7,19 +7,24 @@
     import { Button } from '@/ui/components/Button';
     import {
       findMatchingVariant,
-      isCombinationAvailable,
       type ProductVariant,
     } from '@/modules/catalog/domain/types';
     import { compareSizes } from '@/modules/catalog/domain/variant-order';
 
 export interface VariantSelectorProps {
   variants: ProductVariant[];
-  onAddToCart?: (variant: ProductVariant, quantity: number) => void;
+  /** Unidades disponibles por variante. Si falta, se asume que hay stock. */
+  stockByVariant?: Record<string, number>;
+  maxQuantity?: number;
+  /** Devuelve true si se agregó. Mientras resuelve, el botón queda deshabilitado. */
+  onAddToCart?: (variant: ProductVariant, quantity: number) => Promise<boolean>;
   className?: string;
 }
 
 export const VariantSelector: React.FC<VariantSelectorProps> = ({
   variants,
+  stockByVariant,
+  maxQuantity = 10,
   onAddToCart,
   className,
 }) => {
@@ -27,13 +32,23 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
   const allSizes = Array.from(new Set(variants.map((v) => v.size))).sort(compareSizes);
   const allColors = Array.from(new Set(variants.map((v) => v.color)));
 
-  // Variante inicial por defecto (primera activa)
-  const defaultVariant = variants.find((v) => v.isActive) ?? variants[0];
+  const stockOf = (variant: ProductVariant) =>
+    stockByVariant ? (stockByVariant[variant.id] ?? 0) : Number.POSITIVE_INFINITY;
+  const hasStock = (size: string, color: string) => {
+    const variant = findMatchingVariant(variants, size, color);
+    return variant !== undefined && stockOf(variant) > 0;
+  };
+
+  // Variante inicial: la primera activa con stock
+  const defaultVariant =
+    variants.find((v) => v.isActive && stockOf(v) > 0) ??
+    variants.find((v) => v.isActive) ??
+    variants[0];
 
   const [selectedColor, setSelectedColor] = useState<string>(defaultVariant?.color ?? allColors[0] ?? '');
   const [selectedSize, setSelectedSize] = useState<string>(defaultVariant?.size ?? allSizes[0] ?? '');
   const [quantity, setQuantity] = useState<number>(1);
-  const [addedFeedback, setAddedFeedback] = useState<boolean>(false);
+  const [isAdding, setIsAdding] = useState<boolean>(false);
 
   // Variante seleccionada actual
   const currentVariant = findMatchingVariant(variants, selectedSize, selectedColor);
@@ -45,16 +60,16 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
       ? Money.fromCents(currentVariant.compareAtPriceInCents).format()
       : null;
 
-  // Manejo de Agregar al Carrito
-  const handleAddToCart = () => {
-    if (!currentVariant) return;
+  const available = currentVariant ? stockOf(currentVariant) : 0;
+  const isPurchasable = currentVariant !== undefined && available > 0;
+  const quantityLimit = Math.min(maxQuantity, available);
 
-    if (onAddToCart) {
-      onAddToCart(currentVariant, quantity);
-    }
-
-    setAddedFeedback(true);
-    setTimeout(() => setAddedFeedback(false), 2000);
+  const handleAddToCart = async () => {
+    if (!currentVariant || !onAddToCart) return;
+    setIsAdding(true);
+    const added = await onAddToCart(currentVariant, quantity);
+    setIsAdding(false);
+    if (added) setQuantity(1);
   };
 
   return (
@@ -98,7 +113,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
           <div className="flex flex-wrap gap-2">
             {allColors.map((color) => {
               const isSelected = selectedColor.toLowerCase() === color.toLowerCase();
-              const isAvailable = isCombinationAvailable(variants, selectedSize, color);
+              const isAvailable = hasStock(selectedSize, color);
 
               return (
                 <button
@@ -135,7 +150,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
           <div className="flex flex-wrap gap-2">
             {allSizes.map((size) => {
               const isSelected = selectedSize.toLowerCase() === size.toLowerCase();
-              const isAvailable = isCombinationAvailable(variants, size, selectedColor);
+              const isAvailable = hasStock(size, selectedColor);
 
               return (
                 <button
@@ -167,7 +182,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
           <button
             type="button"
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-            disabled={quantity <= 1 || !currentVariant}
+            disabled={quantity <= 1 || !isPurchasable}
             className="w-7 h-7 flex items-center justify-center text-ink/80 hover:text-ink disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             aria-label="Disminuir cantidad"
           >
@@ -179,7 +194,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
           <button
             type="button"
             onClick={() => setQuantity((q) => q + 1)}
-            disabled={!currentVariant}
+            disabled={!isPurchasable || quantity >= quantityLimit}
             className="w-7 h-7 flex items-center justify-center text-ink/80 hover:text-ink disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             aria-label="Aumentar cantidad"
           >
@@ -192,21 +207,20 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
           type="button"
           variant="primary"
           size="lg"
-          disabled={!currentVariant}
+          disabled={!isPurchasable || isAdding || !onAddToCart}
           onClick={handleAddToCart}
           className="flex-1 w-full gap-2 text-sm sm:text-base"
         >
-          {addedFeedback ? (
-            <>
-              <Check className="w-5 h-5 text-white" />
-              <span>¡Agregado al Carrito!</span>
-            </>
-          ) : (
-            <>
-              <ShoppingBag className="w-5 h-5 text-white" />
-              <span>{currentVariant ? 'Agregar al Carrito' : 'No disponible'}</span>
-            </>
-          )}
+          <ShoppingBag className="w-5 h-5 text-white" />
+          <span>
+            {isAdding
+              ? 'Agregando...'
+              : !currentVariant
+                ? 'No disponible'
+                : available <= 0
+                  ? 'Agotado'
+                  : 'Agregar al Carrito'}
+          </span>
         </Button>
       </div>
 

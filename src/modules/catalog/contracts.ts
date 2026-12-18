@@ -27,6 +27,7 @@ export type {
   CatalogError,
   CreateProductInput,
   UpdateProductInput,
+  VariantForCart,
 } from './domain/types';
 
 export {
@@ -54,6 +55,11 @@ export async function getCatalog(categorySlug?: string): Promise<CatalogResult> 
 
 export async function getProductBySlug(slug: string) {
   return getProductBySlugUseCase.execute(slug);
+}
+
+/** Caché: dinámica. Precios y disponibilidad siempre al momento. */
+export async function getVariantsForCart(variantIds: string[]) {
+  return catalogRepository.getVariantsForCart(variantIds);
 }
 
 export async function getCategories() {

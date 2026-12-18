@@ -6,8 +6,9 @@ import {
   productImages,
   inventory,
   stockMovements,
+  shippingZones,
 } from './schema';
-import { SEED_CATEGORIES, SEED_PRODUCTS } from './seed-data';
+import { SEED_CATEGORIES, SEED_PRODUCTS, SEED_SHIPPING_ZONES } from './seed-data';
 
 const INITIAL_STOCK = 12;
 
@@ -120,6 +121,12 @@ async function seed() {
     }
 
     console.log(`✓ ${SEED_PRODUCTS.length} productos y sus variantes sincronizados.`);
+
+    // 3. Zonas de envío: solo se crean si faltan, para no pisar tarifas ya editadas
+    for (const zone of SEED_SHIPPING_ZONES) {
+      await db.insert(shippingZones).values(zone).onConflictDoNothing();
+    }
+    console.log(`✓ ${SEED_SHIPPING_ZONES.length} zonas de envío verificadas.`);
     console.log('✅ Siembra completada con éxito.');
   } catch (error) {
     console.error('❌ Error durante la siembra de datos:', error);

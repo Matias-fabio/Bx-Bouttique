@@ -4,8 +4,10 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronRight, ArrowLeft } from 'lucide-react';
 import { getProductBySlug, getCatalog } from '@/modules/catalog/contracts';
+import { getStockByVariantIds } from '@/modules/inventory/contracts';
+import { MAX_UNITS_PER_LINE } from '@/modules/cart/contracts';
 import { ProductGallery } from '@/ui/components/ProductGallery';
-import { VariantSelector } from '@/ui/components/VariantSelector';
+import { AddToCart } from './AddToCart';
 import { ProductCard } from '@/ui/components/ProductCard';
 
 interface ProductPageProps {
@@ -43,8 +45,14 @@ export default async function ProductPage(props: ProductPageProps) {
     notFound();
   }
 
-  // Obtener prendas relacionadas de la misma categoría para enriquecer la experiencia
-  const catalog = await getCatalog(product.category.slug);
+  // Caché: dinámica. El stock se lee en cada visita para no ofrecer talles agotados.
+  const [catalog, stock] = await Promise.all([
+    getCatalog(product.category.slug),
+    getStockByVariantIds(product.variants.map((v) => v.id)),
+  ]);
+  const stockByVariant = Object.fromEntries(
+    product.variants.map((v) => [v.id, stock.get(v.id)?.availableQuantity ?? 0])
+  );
   const relatedItems = catalog.items.filter((item) => item.slug !== product.slug).slice(0, 4);
 
   return (
@@ -103,7 +111,11 @@ export default async function ProductPage(props: ProductPageProps) {
 
           {/* Selector de Talle, Color, Cantidad y Botón de Carrito */}
           <div className="pt-2">
-            <VariantSelector variants={product.variants} />
+            <AddToCart
+              variants={product.variants}
+              stockByVariant={stockByVariant}
+              maxQuantity={MAX_UNITS_PER_LINE}
+            />
           </div>
         </div>
       </section>

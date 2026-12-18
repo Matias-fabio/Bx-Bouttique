@@ -1,9 +1,13 @@
 import React from 'react';
 import Link from 'next/link';
-import { ShoppingBag, Truck } from 'lucide-react';
+import { Truck } from 'lucide-react';
 import { Logo } from '@/ui/components/Logo';
 
-export const Header: React.FC = () => {
+interface HeaderProps {
+  cartButton: React.ReactNode; // Lo provee la tienda: este componente es solo presentación
+}
+
+export const Header: React.FC<HeaderProps> = ({ cartButton }) => {
   return (
     <header className="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-sand/40">
       {/* 1. Barra de Anuncio Superior */}
@@ -34,16 +38,7 @@ export const Header: React.FC = () => {
         </nav>
 
         {/* Acciones de Cabecera (Carrito) */}
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            className="relative p-2.5 rounded-pill text-ink hover:bg-peach transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
-            aria-label="Abrir carrito de compras"
-          >
-            <ShoppingBag className="w-5 h-5" />
-            <span className="sr-only">Carrito</span>
-          </button>
-        </div>
+        <div className="flex items-center gap-3">{cartButton}</div>
       </div>
     </header>
   );

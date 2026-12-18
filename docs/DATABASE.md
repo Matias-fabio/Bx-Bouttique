@@ -418,6 +418,13 @@ export const webhookEvents = pgTable('webhook_events', {
 
 ---
 
+### 3.6. Zonas de Envío (`shipping_zones`)
+
+- Una fila por zona con un rango de códigos postales de 4 dígitos (`postal_code_from`/`postal_code_to`) y una tarifa plana en centavos. Un CHECK impide rangos invertidos o fuera de 1000–9999.
+- La superposición de rangos no se impide en la base (requeriría la extensión `btree_gist`): la controla `findOverlappingZones()` con un test sobre las zonas iniciales.
+- El retiro en el local no es una fila: es gratis y no depende del destino.
+- El seed solo crea las zonas que faltan, para no pisar tarifas editadas a mano.
+
 ## 4. Configuración Crítica de Conexión: Pooler de Supabase
 
 Supabase provee dos puertos de conexión:

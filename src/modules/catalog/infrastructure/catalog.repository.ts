@@ -1,12 +1,13 @@
 import 'server-only';
-import { asc, desc, eq } from 'drizzle-orm';
+import { asc, desc, eq, inArray } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { env } from '@/lib/env';
-import { categories, products } from './schema';
+import { categories, products, productVariants } from './schema';
 import {
   type Category,
   type CatalogItem,
   type ProductDetail,
+  type VariantForCart,
   buildCatalogItem,
 } from '../domain/types';
 import { sortVariants } from '../domain/variant-order';
@@ -26,6 +27,7 @@ export interface CatalogRepository {
   getCategories(): Promise<Category[]>;
   getCatalogItems(categorySlug?: string): Promise<CatalogItem[]>;
   getProductBySlug(slug: string): Promise<ProductDetail | null>;
+  getVariantsForCart(variantIds: string[]): Promise<VariantForCart[]>;
 }
 
 export class DrizzleCatalogRepository implements CatalogRepository {
@@ -101,6 +103,32 @@ export class DrizzleCatalogRepository implements CatalogRepository {
         () => SEED_PRODUCTS.find((p) => p.slug === slug && p.isActive) ?? null
       );
     }
+  }
+
+  // Sin respaldo de demostración: el carrito nunca debe mostrar precios ficticios
+  async getVariantsForCart(variantIds: string[]): Promise<VariantForCart[]> {
+    if (variantIds.length === 0) return [];
+
+    const rows = await db.query.productVariants.findMany({
+      where: inArray(productVariants.id, variantIds),
+      with: {
+        product: {
+          with: { images: { orderBy: (i, { asc }) => [asc(i.sortOrder)], limit: 1 } },
+        },
+      },
+    });
+
+    return rows.map((v) => ({
+      variantId: v.id,
+      productSlug: v.product.slug,
+      productTitle: v.product.title,
+      sku: v.sku,
+      size: v.size,
+      color: v.color,
+      priceInCents: v.priceInCents,
+      imageUrl: v.product.images[0]?.url ?? null,
+      isPurchasable: v.isActive && v.product.isActive,
+    }));
   }
 
   private filterSeedCatalog(categorySlug?: string): CatalogItem[] {
