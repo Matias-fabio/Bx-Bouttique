@@ -184,8 +184,12 @@ flowchart LR
     - Permite aplicar aumentos/disminuciones porcentuales por categoría (ej: +15% en todos los Buzos).
     - Vista previa (preview) del antes y después antes de aplicar.
     - Actualización atómica en base de datos.
+  - Edición de zonas de envío (`/admin/envios`):
+    - Tarifa, plazo de entrega y activar/desactivar cada zona sin tocar código.
+    - Umbral opcional de envío gratis por zona (vacío = sin envío gratis). Hasta este corte no hay envío gratis.
 - **Criterio de Terminado (DoD):**
   - El administrador puede actualizar estados y cambiar precios masivamente con visualización previa de impacto.
+  - El administrador puede cambiar tarifas y umbral de envío gratis, y el carrito lo refleja al instante.
   - Tests unitarios de la máquina de estados de pedidos y de la calculadora porcentual de precios.
 - **Complejidad Relativa:** Media-Alta (3 días).
 

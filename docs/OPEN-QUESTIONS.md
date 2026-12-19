@@ -29,6 +29,11 @@ Este documento reúne las definiciones comerciales y legales que debés consensu
     - **Zona 3 (Interior del país - Resto de CPs):** Tarifa plana encomienda (ej: $11.000) — Entrega en 3 a 6 días hábiles.
     - **Retiro en Tienda:** Costo $0, disponible a partir de las 24 hs hábiles de acreditado el pago.
   - _Por qué:_ Integrar APIs de cotización en vivo (como Andreani u OCA) en el MVP añade complejidad innecesaria, costos de API y lentitud al checkout. Las tarifas planas por zona son la norma en boutiques independientes y aceleran la conversión.
+- **Estado (diciembre 2026):**
+  - Tarifas: quedan las de ejemplo del seed. Se podrán editar desde el panel en el Corte 8.
+  - Envío gratis: sin efecto por ahora. El umbral por zona se agrega con la edición de zonas del Corte 8.
+  - Integración con empresas de envío (Zipnova, Enviopack, Correo Argentino, Andreani): después del MVP, como un corte propio con su ADR. Encaja como un adaptador detrás de `quoteShipping` y requiere cargar peso y medidas por prenda.
+  - Pendiente: dirección y horario del local de retiro.
 
 ---
 
