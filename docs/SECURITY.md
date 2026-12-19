@@ -92,7 +92,7 @@ Para evitar incidentes de seguridad:
 - **Rol de administrador:** tener sesión con MFA no alcanza. Se exige `app_metadata.role = 'admin'`, que solo puede escribirse con la service role key. `user_metadata` no sirve: cada usuario edita la suya.
 - **Dos barreras:** `src/middleware.ts` filtra la navegación y `requireAdmin()` protege cada página y cada Server Action. Toda action nueva de `/admin` debe llamarla en su primera línea.
 - **Alta de administradores:** `pnpm admin:create correo@ejemplo.com`. Si el usuario ya existe, solo le otorga el rol.
-- **Registro público:** debe estar deshabilitado en Supabase (Authentication → Sign In / Providers → _Allow new users to sign up_).
+- **Registro público:** debe estar deshabilitado en Supabase (Authentication → Sign In / Providers → _Allow new users to sign up_) hasta el Corte 7b. Desde ahí se habilita para las cuentas de cliente (ADR 0006): el panel sigue protegido porque exige `app_metadata.role = 'admin'` y TOTP, que un cliente no puede obtener registrándose.
 - **RLS:** activo y sin políticas en todas las tablas, lo que bloquea la API REST con la clave anon. Cada tabla nueva lleva `.enableRLS()`; un test de integración falla si alguna queda sin protección.
 - **Redirección del login:** `?next=` pasa por `getSafeAdminPath()`, que solo acepta rutas de `/admin`. Evita enlaces que lleven a un sitio falso después de ingresar.
 

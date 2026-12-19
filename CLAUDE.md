@@ -9,8 +9,8 @@
 - **Marca:** BX Boutique — Indumentaria urbana y deportiva femenina/unisex (Argentina).
 - **Moneda:** Pesos Argentinos (ARS) — Formato estricto: `Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' })`.
 - **Idioma:** Español de Argentina (`es-AR`).
-- **Alcance MVP:** ~30 productos con variantes (talle/color), catálogo, ficha de producto, carrito, checkout como invitado, pago con Mercado Pago (Checkout Pro), cálculo de envío por zona + retiro en local, emails transaccionales (confirmación y seguimiento), panel de administración propio (productos, stock, pedidos, edición masiva de precios), SEO básico.
-- **Fuera de alcance (NO implementar):** Facturación electrónica ARCA/AFIP, programa de puntos, cupones avanzados, app móvil, cuentas de cliente con login.
+- **Alcance MVP:** ~30 productos con variantes (talle/color), catálogo, ficha de producto, carrito, checkout como invitado, cuentas de cliente optativas con código por email para ver sus pedidos (ADR 0006, Corte 7b), pago con Mercado Pago (Checkout Pro), cálculo de envío por zona + retiro en local, emails transaccionales (confirmación y seguimiento), panel de administración propio (productos, stock, pedidos, edición masiva de precios), SEO básico.
+- **Fuera de alcance (NO implementar):** Facturación electrónica ARCA/AFIP, programa de puntos, cupones avanzados, app móvil, cuentas de cliente con contraseña u obligatorias para comprar.
 - **Mantenedor único:** Desarrollador con fondo en TypeScript, C# ASP.NET y Java. Priorizar código legible, explícito, aburrido y fácil de depurar sobre soluciones mágicas o ingeniosas.
 
 ---
@@ -27,7 +27,7 @@ El stack es definitivo. Cualquier cambio requiere justificación técnica formal
 | **Driver de DB**           | `postgres` (postgres-js) con `prepare: false`     | Npgsql / JDBC (modo transaction pooling)   | Conexión a través del pooler de Supabase (Supavisor puerto 6543).     |
 | **Drizzle ORM + Kit**      | drizzle-orm 0.38+ / drizzle-kit 0.30+             | EF Core / Dapper / Hibernate               | ORM tipado de bajo overhead con migraciones SQL versionadas.          |
 | **Zod**                    | 3.24+                                             | FluentValidation / Jakarta Bean Validation | Validación de esquemas y tipos en runtime en todos los bordes.        |
-| **Supabase Auth**          | `@supabase/ssr` 0.5+                              | ASP.NET Core Identity con MFA TOTP         | Autenticación exclusiva para administradores (con 2FA obligatorio).   |
+| **Supabase Auth**          | `@supabase/ssr` 0.5+                              | ASP.NET Core Identity con MFA TOTP         | Admins con 2FA obligatorio; clientes optativos con código por email.  |
 | **Mercado Pago SDK**       | `mercadopago` 2.x                                 | Mercado Pago .NET SDK                      | Pasarela de pago en Argentina (Checkout Pro redirección + Webhooks).  |
 | **Emails**                 | `resend` 4.x + `@react-email/components`          | SendGrid + Razor Templates                 | Envío de correos transaccionales con plantillas React tipadas.        |
 | **Testing Unit/Int**       | Vitest 3.x                                        | xUnit / NUnit / JUnit 5                    | Suite de pruebas unitarias y de integración contra DB Postgres real.  |

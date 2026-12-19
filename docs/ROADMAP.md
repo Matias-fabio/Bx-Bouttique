@@ -15,7 +15,8 @@ flowchart LR
     C4 --> C5["Corte 5:<br/>Checkout & MP Pro"]
     C5 --> C6["Corte 6:<br/>Webhooks & Pagos"]
     C6 --> C7["Corte 7:<br/>Emails Resend"]
-    C7 --> C8["Corte 8:<br/>Admin Pedidos & Precios"]
+    C7 --> C7b["Corte 7b:<br/>Cuentas de cliente"]
+    C7b --> C8["Corte 8:<br/>Admin Pedidos & Precios"]
     C8 --> C9["Corte 9:<br/>SEO & Lanzamiento"]
 ```
 
@@ -123,6 +124,7 @@ flowchart LR
 - **Alcance:**
   - Tablas Drizzle: `orders` y `order_items`.
   - Formulario de checkout de invitado (nombre, email, teléfono, dirección de entrega).
+  - El email del comprador se guarda normalizado (minúsculas, sin espacios) para asociar el pedido a una cuenta en el Corte 7b.
   - Server Action de Checkout:
     - Validación de datos con Zod.
     - Recalculo de precios y stock desde la base de datos (ignora datos enviados por el cliente).
@@ -170,6 +172,23 @@ flowchart LR
   - Si la API de Resend falla temporalmente, no bloquea la respuesta del webhook ni revierte el cobro.
   - Tests unitarios del renderizado de las plantillas con datos simulados.
 - **Complejidad Relativa:** Media (2 días).
+
+---
+
+### Corte 7b: Cuentas de Cliente Optativas (ADR 0006)
+
+- **Alcance:**
+  - Ícono de acceso en el encabezado, visible para todos: lleva a `/ingresar` sin sesión, a `/mi-cuenta` con sesión de cliente y ofrece el panel con sesión de administrador.
+  - Login sin contraseña en `/ingresar`: código de 6 dígitos por email (OTP de Supabase Auth con Resend como SMTP). El registro se habilita en Supabase recién en este corte.
+  - `/mi-cuenta`: listado de pedidos del email verificado (incluye los hechos como invitado), detalle con el snapshot de prendas, envío y total, y línea de tiempo de estados (`pending_payment` → `paid` → `preparing` → `shipped` → `delivered`, o `cancelled`).
+  - Datos de contacto editables y opción de borrar la cuenta.
+  - Límite de pedidos de código por email e IP.
+- **Criterio de Terminado (DoD):**
+  - Comprar como invitado sigue funcionando igual.
+  - Un cliente solo ve los pedidos de su propio email; intentar abrir uno ajeno responde 404.
+  - Un cliente con sesión no puede entrar a `/admin`.
+  - Tests de integración de la asociación por email y del aislamiento entre clientes; E2E del login con código.
+- **Complejidad Relativa:** Media-Alta (3 días).
 
 ---
 
