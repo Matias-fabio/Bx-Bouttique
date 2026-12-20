@@ -431,5 +431,6 @@ Supabase provee dos puertos de conexión:
 
 1. **Puerto 6543 (Supavisor Pooler en modo Transacción):** Utilizado por la aplicación en tiempo de ejecución (Next.js en Vercel).
    - **Regla OBLIGATORIA:** El driver `postgres-js` debe configurarse con `{ prepare: false }`. En modo transacción de PgBouncer/Supavisor, las conexiones físicas se comparten entre diferentes queries. Si se activan _prepared statements_, PostgreSQL arrojará el error `prepared statement does not exist`.
+   - **Regla OBLIGATORIA:** también `{ max_pipeline: 1 }`. Sin esa opción, postgres-js manda en tubería las consultas simultáneas sobre una misma conexión (un `Promise.all` alcanza), y el pooler en modo transacción responde un falso `canceling statement due to statement timeout` o deja la conexión colgada sin error. En desarrollo, con una sola conexión, eso colgaba todas las páginas de la tienda.
 2. **Puerto 5432 (Conexión Directa o Session Pooler):** Utilizado exclusivamente para correr las migraciones (`pnpm db:migrate` y `drizzle-kit`).
    - Las migraciones ejecutan DDL transaccional y bloqueos que requieren una sesión persistente dedicada.

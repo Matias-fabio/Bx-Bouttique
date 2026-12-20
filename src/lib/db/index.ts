@@ -16,6 +16,12 @@ export const client =
   postgres(connectionString, {
     prepare: false,
     max: env.NODE_ENV === 'production' ? 10 : 1,
+    // Una consulta por vez en cada conexión. Por defecto postgres-js manda en tubería
+    // (pipelining) las consultas simultáneas, por ejemplo las de un Promise.all, y el
+    // pooler de Supabase en modo transacción no lo soporta: responde un falso
+    // "statement timeout" o deja la conexión colgada para siempre. Las consultas que
+    // sobran esperan su turno en la cola del cliente.
+    max_pipeline: 1,
   });
 
 if (env.NODE_ENV !== 'production') {
